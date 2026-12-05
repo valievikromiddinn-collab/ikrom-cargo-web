@@ -2799,6 +2799,15 @@ function wpBar(){
   }catch(e){}
 }
 setTimeout(wpBar,2500); setInterval(wpBar,3000);
+
+/* ===== Нишони сурхро тоза кардан ҳангоми кушодани барнома ===== */
+function wpClearBadge(){
+  try{ if(navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{}); }catch(e){}
+  try{ if(window.caches) caches.open("ikrom-badge").then(c=>c.delete("count")).catch(()=>{}); }catch(e){}
+}
+wpClearBadge();
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") wpClearBadge(); });
+window.addEventListener("focus",wpClearBadge);
 </script>
 </body>
 </html>

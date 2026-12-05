@@ -14,6 +14,18 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 // Хабарҳои "data-only": худамон нишон медиҳем. Хабарҳои "notification"-ро Firebase худаш нишон медиҳад.
+/* ===== Нишони сурх (badge) дар болои нишони барнома ===== */
+async function bumpBadge() {
+  try {
+    const c = await caches.open("ikrom-badge");
+    const r = await c.match("count");
+    const n = (r ? parseInt(await r.text(), 10) || 0 : 0) + 1;
+    await c.put("count", new Response(String(n)));
+    if (self.navigator && self.navigator.setAppBadge) await self.navigator.setAppBadge(n);
+  } catch (e) {}
+}
+self.addEventListener("push", (event) => { event.waitUntil(bumpBadge()); });
+
 messaging.onBackgroundMessage((payload) => {
   if (payload.notification) return;
   const d = payload.data || {};
