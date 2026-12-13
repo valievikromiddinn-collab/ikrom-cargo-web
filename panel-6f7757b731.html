@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Admin Cargo">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="panel-manifest-6f7757b731.json">
 <meta name="robots" content="noindex,nofollow">
 
 <style>
@@ -190,6 +191,7 @@ nav button.on:before{content:"";position:absolute;top:-6px;width:26px;height:4px
 .qa3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .qa3 button{position:relative;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:700;box-shadow:var(--shadow);line-height:1.15;text-align:center}
 .qa3.two{grid-template-columns:repeat(2,1fr)}
+.wpn{width:100%;border:1px dashed var(--red);background:var(--soft);color:var(--red);border-radius:16px;padding:12px 14px;font-weight:700;margin-bottom:12px;text-align:left;line-height:1.3}.wpn small{display:block;font-weight:500;opacity:.85}
 .qa3 i{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:var(--red);background:var(--soft)}
 .qa3 .qb{position:absolute;top:6px;right:8px;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px}
 .st4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -315,6 +317,7 @@ async function poll(){
     const s=await rpc("admin_stats");ST_CACHE=s;
     const c=$("#bdC");
     c.textContent=s.unread;c.classList.toggle("hide",!s.unread);
+    try{if(navigator.setAppBadge){if(s.unread>0)navigator.setAppBadge(s.unread);else navigator.clearAppBadge()}}catch(e){}
     if(page==="home"){paintHome();if(++dashTick%5===0)loadDash()}
     if(page==="chat"&&!$("#th").style.display.includes("flex"))loadChats(true);
     if($("#th").style.display==="flex")loadThread(true);
@@ -487,7 +490,7 @@ function paintHome(){
   if(st.length)al.push(`<button class="al" data-st="1"><i>${IH.bell}</i><div><b>${st.length} бори дермонда</b><small>Муддат гузашт — санҷед</small></div><span class="go">${IH.gt}</span></button>`);
   if(s.arrived&&INC&&INC.no_price)al.push(`<button class="al" data-g="parcels" data-s="arrived"><i>${IH.clock}</i><div><b>${INC.no_price} бори омода бе нарх</b><small>Вазн ва нархро дароред</small></div><span class="go">${IH.gt}</span></button>`);
   const tiles=[["china","Чин","Дар анбори Чин","#64748b",s.china],["transit","Дар роҳ","Ба Тоҷикистон меояд","var(--amb)",s.transit],["arrived","Омода","Барои гирифтан","var(--ok)",s.arrived],["done","Дода шуд","Супорида шуд","#475569",s.done]];
-  el.innerHTML=`<button class="scanbig" data-q="scan"><i>${IH.qr}</i><div><b>Супоридани бор</b><small>QR-и муштариро скан кунед</small></div><span>${IH.gt}</span></button>
+  el.innerHTML=`${wpPrompt()}<button class="scanbig" data-q="scan"><i>${IH.qr}</i><div><b>Супоридани бор</b><small>QR-и муштариро скан кунед</small></div><span>${IH.gt}</span></button>
   <button class="scanbig" data-q="add"><i>${IH.plus}</i><div><b>Бор илова</b><small>Бори нав сабт кунед</small></div><span>${IH.gt}</span></button>
   <div class="qa3 two"><button data-q="bc"><i>${IH.send}</i>Паём ба ҳама</button><button data-q="dl"><i>${IH.pin}</i>Дастафка${s.dlv_new?`<span class="qb">${s.dlv_new}</span>`:""}</button></div>
   <div class="sec"><b>Борҳо</b><small>${s.parcels} ҳамагӣ · ${s.customers} муштарӣ</small></div>
@@ -501,7 +504,7 @@ function paintHome(){
   $$("[data-g]",el).forEach(b=>b.onclick=()=>{if(b.dataset.s)pF.s=b.dataset.s;go(b.dataset.g)});
   const sb=$("[data-st]",el);if(sb)sb.onclick=staleSheet;
   $$("[data-cm]",el).forEach(b=>b.onclick=()=>{chM=b.dataset.cm;paintHome()});
-  $$("[data-q]",el).forEach(b=>b.onclick=()=>({scan:()=>go("scan"),add:()=>addSheet(),bc:bcSheet,dl:()=>go("dlv"),bk:bkSheet,hist:histSheet,tar:tariffSheet,nta:notifyArrived})[b.dataset.q]());
+  $$("[data-q]",el).forEach(b=>b.onclick=()=>({scan:()=>go("scan"),add:()=>addSheet(),bc:bcSheet,dl:()=>go("dlv"),push:wpEnable,bk:bkSheet,hist:histSheet,tar:tariffSheet,nta:notifyArrived})[b.dataset.q]());
   if(DD)bindProws($("#rc")||el,DD.recent);
   $("#hOut").onclick=()=>logout(false);
 }
@@ -1165,6 +1168,50 @@ async function pushInit(){
   }catch(e){pushOn=false}
 }
 setInterval(()=>{if(PIN)pushInit()},4000);
+/* ===== WEB PUSH (iPhone / браузер) ===== */
+const WP_CFG={apiKey:"AIzaSyBmcRiYFl2G3P3rsqfvmXx4BqsjZivjqRk",authDomain:"ikrom-cargo.firebaseapp.com",projectId:"ikrom-cargo",storageBucket:"ikrom-cargo.firebasestorage.app",messagingSenderId:"815115653950",appId:"1:815115653950:web:047242457410a1488e126f"};
+const WP_VAPID="BJbJ87d08vg0BhVqnZ74NpBnzb2Igp3RVuwzPSerUNe9UiXt_jDFalw3Vgpzf9hfJV4Q4RBj7V6k5SDFR5dA9v0";
+const WP_VER="10.14.1", WP_SW="panel-sw-6f7757b731.js";
+const wpNative=()=>{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())};
+const wpOK=()=>("serviceWorker" in navigator)&&("PushManager" in window)&&("Notification" in window);
+const wpStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+function wpLoad(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const t=document.createElement("script");t.src=src;t.onload=res;t.onerror=()=>rej(new Error("load "+src));document.head.appendChild(t)})}
+async function wpToken(){
+  await wpLoad("https://www.gstatic.com/firebasejs/"+WP_VER+"/firebase-app-compat.js");
+  await wpLoad("https://www.gstatic.com/firebasejs/"+WP_VER+"/firebase-messaging-compat.js");
+  if(!firebase.apps.length){
+    firebase.initializeApp(WP_CFG);
+    firebase.messaging().onMessage(p=>{try{const n=p.notification||p.data||{};toast((n.title||"")+(n.body?": "+n.body:""));poll()}catch(e){}});
+  }
+  const reg=await navigator.serviceWorker.register(WP_SW,{scope:location.pathname});
+  if(!reg.active){await new Promise(r=>{const w=reg.installing||reg.waiting;if(!w)return r();w.addEventListener("statechange",()=>{if(w.state==="activated")r()});setTimeout(r,8000)})}
+  return firebase.messaging().getToken({vapidKey:WP_VAPID,serviceWorkerRegistration:reg});
+}
+let wpDone=false;
+async function wpInit(){
+  if(wpDone||wpNative()||!wpOK()||!PIN||Notification.permission!=="granted")return;
+  wpDone=true;
+  try{const t=await wpToken();if(t){pushTok=t;ls.s("fcm",t);pushSave()}else wpDone=false}catch(e){wpDone=false}
+}
+async function wpEnable(){
+  try{
+    if(!wpOK()){toast("Аввал барномаро ба экрани асосӣ илова кунед");return}
+    const r=await Notification.requestPermission();
+    if(r!=="granted"){toast("Иҷозат дода нашуд. Дар Settings → Notifications иҷозат диҳед");return}
+    wpDone=false;await wpInit();
+    toast(wpDone?"Огоҳӣ фаъол шуд":"Фаъол нашуд. Баъдтар дубора кӯшиш кунед");
+    if($("#hs"))paintHome();
+  }catch(e){toast("Хато: "+(e&&e.message||e))}
+}
+function wpPrompt(){
+  if(wpNative())return "";
+  if(!wpOK())return `<div class="wpn" style="border-style:solid">Барои огоҳӣ дар iPhone: Share → Add to Home Screen, ва аз иконка кушоед.</div>`;
+  if(Notification.permission==="default")return `<button class="wpn" data-q="push">Огоҳиро фаъол кардан<small>Паём ва дархости дастафка садо медиҳад</small></button>`;
+  if(Notification.permission==="denied")return `<div class="wpn" style="border-style:solid">Огоҳӣ манъ аст. Settings → Notifications → Admin Cargo → Allow.</div>`;
+  return "";
+}
+setInterval(()=>{if(PIN&&!wpDone)wpInit()},4000);
+
 </script>
 </body>
 </html>
