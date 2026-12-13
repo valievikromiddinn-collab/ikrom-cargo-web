@@ -1055,7 +1055,13 @@ return{decode:decode}})();
 let scS=null,scT=null,scB=false,scLock=0;
 const sheetOpen=()=>$("#sh").style.display==="block";
 function setScm(h){const e=$("#scs");if(e)e.innerHTML=h}
+async function passResolve(tok){
+  try{const d=await rpc("admin_pass_resolve",{p_token:tok});if(d&&d.code)handSheet(d.code);else toast("Хато: рамз ёфт нашуд")}
+  catch(e){toast(/bad token/.test(e.message)?"Рамз кӯҳна шудааст ё аллакай истифода шуд. Муштарӣ бояд «Навсозӣ»-ро пахш кунад":"Хато: "+e.message)}}
+const tokOf=t=>{const m=String(t||"").toUpperCase().match(/IKP\s*(\d{8})/)||String(t||"").match(/^\s*(\d{4})\s?(\d{4})\s*$/);return m?(m[2]?m[1]+m[2]:m[1]):null};
 function onScan(txt){
+  const tk=tokOf(txt);
+  if(tk){if(Date.now()<scLock)return true;scLock=Date.now()+2500;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}passResolve(tk);return true}
   const m=String(txt||"").toUpperCase().match(/IK\d{1,8}/);
   if(!m){setScm("QR-и нодуруст. Боз кӯшиш кунед");return false}
   if(Date.now()<scLock)return true;scLock=Date.now()+2500;
@@ -1098,11 +1104,11 @@ function renderScan(){
     <div class="scov" id="scov">${IH.qr.replace(/width="22" height="22"/,'width="56" height="56"')}<b style="font-size:17px">Камераро кушоед</b><button class="btn red" id="scgo">Кушодани камера</button></div></div>
   <div class="scst" id="scs">Камера кушода мешавад…</div>
   <div class="card" style="padding:14px"><label style="margin-top:0">Рамзи муштарӣ</label>
-    <div style="display:flex;gap:8px"><input id="scq" autocapitalize="characters" placeholder="5 ё IK0005" inputmode="numeric" style="flex:1"><button class="btn" id="scfind" style="flex:none">Ёфтан</button></div>
+    <div style="display:flex;gap:8px"><input id="scq" autocapitalize="characters" placeholder="5, IK0005 ё рамзи 8-рақама" inputmode="numeric" style="flex:1"><button class="btn" id="scfind" style="flex:none">Ёфтан</button></div>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost sm" id="scpa" style="flex:1">Аз буфер</button><label class="btn ghost sm" style="flex:1">Аз акс<input type="file" accept="image/*" id="scf" hidden></label></div></div>
   <div id="scl"><div class="empty">Бор мешавад…</div></div>`;
   $("#scgo").onclick=scanStart;
-  const find=()=>{const c=normScan($("#scq").value);if(c.length<3){toast("Рамзро нависед");return}$("#scq").value="";handSheet(c)};
+  const find=()=>{const tk=tokOf($("#scq").value);if(tk){$("#scq").value="";passResolve(tk);return}const c=normScan($("#scq").value);if(c.length<3){toast("Рамзро нависед");return}$("#scq").value="";handSheet(c)};
   $("#scfind").onclick=find;$("#scq").onkeydown=e=>{if(e.key==="Enter")find()};
   $("#scpa").onclick=async()=>{try{const t=await navigator.clipboard.readText(),m=String(t||"").toUpperCase().match(/IK\d{1,8}/);if(m)handSheet(m[0]);else toast("Дар буфер рамз нест")}catch(e){toast("Буфер дастрас нест — рамзро нависед")}};
   $("#scf").onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)decodeFile(f)};
@@ -1136,7 +1142,7 @@ function handSheet(code){
     <button class="btn ghost" style="width:100%;margin-top:8px" id="hhi">Таърихи супоридан</button>`);
     $("#hsc").onclick=()=>scanOpen();
     $("#hpa").onclick=async()=>{try{const t=await navigator.clipboard.readText(),m=String(t||"").toUpperCase().match(/IK\d{1,8}/);if(m){handSheet(m[0])}else{toast("Дар буфер рамз нест")}}catch(e){toast("Буфер дастрас нест — рамзро дастӣ нависед")}};$("#hhi").onclick=()=>histSheet();
-    const go_=()=>{const c=normCode($("#hcode").value);if(c.length<3){toast("Рамзро нависед");return}handSheet(c)};
+    const go_=()=>{const tk=tokOf($("#hcode").value);if(tk){passResolve(tk);return}const c=normCode($("#hcode").value);if(c.length<3){toast("Рамзро нависед");return}handSheet(c)};
     $("#hgo").onclick=go_;$("#hcode").onkeydown=e=>{if(e.key==="Enter")go_()};setTimeout(()=>{const i=$("#hcode");i&&i.focus()},200);return}
   openSheet('<div class="empty">Бор мешавад…</div>');
   rpc("admin_customer",{p_code:code}).then(d=>{

@@ -596,6 +596,12 @@ button.cmb svg{width:22px;height:22px}
 .sum2 .sm.w b{color:var(--pri2)}.sum2 .sm.h b{color:#16a34a}
 .sum2 small{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--muted)}
 @media (prefers-color-scheme:dark){.sum2 .sm.h .sI{background:#12291b}}
+
+/* ===== v40: QR pass ===== */
+.up-min .up-id{font-size:38px;letter-spacing:4px;min-height:40px}
+.up-qr #upQ .up-ld{line-height:1.45;padding:34px 12px;color:#4b5563;font-size:14.5px;text-align:center}
+.up-hint{margin-top:10px;font-size:13.5px;line-height:1.4;opacity:.85}
+.up-min .up-clk{border-top:0;padding-top:4px;min-height:22px}
 </style>
 </head>
 <body>
@@ -840,7 +846,8 @@ button.cmb svg{width:22px;height:22px}
 <button class="btn ghost block" id="abClose" data-t="nt_close"></button></div></div>
 <div class="toast" id="toast"></div>
 
-<div class="sheet" id="up"><div class="sh-b"><div class="up-card up-min"><div class="up-qr"><div id="upQ"></div></div><div class="up-id" id="upC"></div></div>
+<div class="sheet" id="up"><div class="sh-b"><div class="up-card up-min"><div class="up-qr"><div id="upQ"></div></div><div class="up-id" id="upC"></div><div class="up-clk" id="upT"></div><div class="up-hint" id="upH"></div></div>
+<button class="btn red block" id="upR" type="button" style="margin-top:12px"></button>
 <button class="btn ghost block" id="upX" data-t="up_x" style="margin-top:12px"></button></div></div>
 <div class="sheet" id="dlv"><div class="sh-b"><h3 data-t="dl_t"></h3><div class="muted" id="dlvCodes" style="margin-bottom:8px"></div>
 <label data-t="dl_addr"></label><textarea id="dlvAddr" rows="2" maxlength="300"></textarea>
@@ -1036,7 +1043,7 @@ const ST = ["china","transit","arrived","ready","done"];
 const VIS = ["china","transit","arrived","done"], LK = ["s1","s2","s3","s5"], SUBK = ["pc_sub1","pc_sub2","pc_sub3","pc_sub5"];
 const norm = x => x==="ready" ? "arrived" : x;
 const RPC_ALLOWLIST = new Set([
-  "chat_list","chat_send","chat_send_media","chat_unread","delivery_request","my_parcels",
+  "chat_list","chat_send","chat_send_media","pass_new","chat_unread","delivery_request","my_parcels",
   "notif_list","notif_read","register_customer","save_push_token",
   "set_warehouse","track_parcel","update_profile"
 ]);
@@ -2401,21 +2408,42 @@ function qrSvg(text){
 /* ---- рухсатнома барои гирифтани бор ---- */
 const arrivedList = () => (pcData||[]).filter(p=>norm(p.status)==="arrived");
 const passBanner = list => list.length ? `<button class="up-top" type="button" data-up="1"><span class="ui">${ic3("wh3")}</span><span><b>${t("up_b")}</b><small>${t("up_s")}</small></span><span class="ug">›</span></button>` : "";
-let _upT = null;
+let _upT = null, _upExp = 0, _upBusy = false;
+const upTx = (tj,ru) => lang==="ru" ? ru : tj;
+async function passLoad(){
+  if(_upBusy) return; _upBusy = true;
+  const q=$("#upQ"), c=$("#upC");
+  q.innerHTML = `<div class="up-ld">${upTx("Интизор шавед…","Подождите…")}</div>`; c.textContent = "";
+  try{
+    const d = await rpc("pass_new",{p_code:getCode(),p_phone:store.get("phone")||""});
+    const tok = String(d&&d.token||"");
+    if(!/^\d{8}$/.test(tok)) throw new Error("bad");
+    const svg = qrSvg("IKP"+tok); if(!svg) throw new Error("qr");
+    q.innerHTML = svg; c.textContent = tok.slice(0,4)+" "+tok.slice(4);
+    _upExp = Date.now()+((+d.ttl||300)*1000)-3000;
+  }catch(e){
+    _upExp = 0; c.textContent = "";
+    q.innerHTML = `<div class="up-ld">${upTx("QR сохта нашуд. Интернетро санҷед ва «Навсозӣ»-ро пахш кунед.","Не удалось создать QR. Проверьте интернет и нажмите «Обновить».")}</div>`;
+  }finally{ _upBusy = false; passTick(); }
+}
+function passTick(){
+  const tm = $("#upT"); if(!tm) return;
+  if(!$("#up").classList.contains("on")) return;
+  if(!_upExp){ tm.textContent = ""; return; }
+  const left = Math.max(0, Math.ceil((_upExp-Date.now())/1000));
+  if(left<=0){ passLoad(); return; }
+  tm.textContent = upTx("Рамз эътибор дорад: ","Код действует: ")+Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+}
 function openPass(){
   if(!arrivedList().length) return;
-  // QR-и рамзи доимии муштарӣ иҷозатномаи бехатар барои гирифтани бор нест.
-  // То замони илова шудани токени якдафъаинаи серверӣ QR-ро нишон намедиҳем.
-  $("#upC").textContent = getCode()||"—";
-  $("#upQ").innerHTML = `<div class="muted" style="text-align:center;padding:18px 10px">
-    ${lang==="ru"
-      ? "Защищённый QR-код временно отключён. Для выдачи груза сотрудник должен подтвердить одноразовый код на сервере."
-      : "QR-и муҳофизатшуда муваққатан ғайрифаъол аст. Барои гирифтани бор корманд бояд рамзи якдафъаинаро дар сервер тасдиқ кунад."}
-  </div>`;
-  $("#up").classList.add("on");
+  $("#upH").textContent = upTx("Ин QR-ро ба корманди анбор нишон диҳед. Танҳо як маротиба ва 5 дақиқа кор мекунад.","Покажите этот QR сотруднику склада. Работает один раз и 5 минут.");
+  $("#upR").textContent = upTx("Навсозии рамз","Обновить код");
+  $("#up").classList.add("on"); passLoad();
+  clearInterval(_upT); _upT = setInterval(passTick,1000);
 }
-const closePass = () => { $("#up").classList.remove("on"); };
+const closePass = () => { $("#up").classList.remove("on"); clearInterval(_upT); _upT = null; _upExp = 0; $("#upQ").innerHTML = ""; $("#upC").textContent = ""; };
 $("#upX").onclick = closePass;
+$("#upR").onclick = () => passLoad();
 $("#up").addEventListener("click",e=>{ if(e.target.id==="up") closePass(); });
 document.addEventListener("click",e=>{ if(e.target.closest("[data-up]")) openPass(); });
 const leftTxt = p => { const h = Math.max(0, Math.ceil((new Date(p.done_at).getTime()+12*3600e3-Date.now())/3600e3)); return h<=1 ? t("left_s") : t("left_h",{h}); };
