@@ -1057,7 +1057,7 @@ const sheetOpen=()=>$("#sh").style.display==="block";
 function setScm(h){const e=$("#scs");if(e)e.innerHTML=h}
 async function passResolve(tok){
   try{const d=await rpc("admin_pass_resolve",{p_token:tok});if(d&&d.code)handSheet(d.code);else toast("Хато: рамз ёфт нашуд")}
-  catch(e){toast(/bad token/.test(e.message)?"Рамз кӯҳна шудааст ё аллакай истифода шуд. Муштарӣ бояд «Навсозӣ»-ро пахш кунад":"Хато: "+e.message)}}
+  catch(e){toast(/bad token/.test(e.message)?"QR нодуруст аст, кӯҳна шудааст ё борҳои ин муштарӣ аллакай супорида шудаанд":"Хато: "+e.message)}}
 const tokOf=t=>{const m=String(t||"").toUpperCase().match(/IKP\s*(\d{8})/)||String(t||"").match(/^\s*(\d{4})\s?(\d{4})\s*$/);return m?(m[2]?m[1]+m[2]:m[1]):null};
 function onScan(txt){
   const tk=tokOf(txt);
@@ -1166,7 +1166,7 @@ function handSheet(code){
       const ok=$("#hok");if(ok)ok.onclick=async()=>{
         if(!(await askYes(on.size+" бор ба "+c.name+" супорида шавад?","Супорида шуд")))return;
         ok.disabled=true;
-        try{const rr=await rpc("admin_handover",{p_code:c.code,p_codes:[...on]});toast("Супорида шуд: "+rr.n+" бор");closeSheet();poll();if(page==="home")loadDash();if(page==="scan")renderScanLists()}
+        try{const rr=await rpc("admin_handover",{p_code:c.code,p_codes:[...on]});try{await rpc("admin_pass_burn",{p_code:c.code})}catch(e){}toast("Супорида шуд: "+rr.n+" бор");closeSheet();poll();if(page==="home")loadDash();if(page==="scan")renderScanLists()}
         catch(e){toast(net(e));ok.disabled=false}
       };
     };draw();

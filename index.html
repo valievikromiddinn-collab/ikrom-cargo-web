@@ -163,12 +163,12 @@ ul.list{margin:8px 0 0;padding-left:20px}ul.list li{margin:4px 0}
 nav button span{position:relative}
 .bdg{display:none;position:absolute;top:-4px;right:calc(50% - 22px);min-width:19px;height:19px;border-radius:10px;background:var(--pri2);color:#fff;font:800 11px/19px system-ui;text-align:center;padding:0 5px;text-decoration:none;border:2px solid var(--card);box-sizing:content-box}
 .bdg.on{display:inline-block}
-#chBox{display:flex;flex-direction:column;gap:8px;padding-bottom:150px;min-height:55vh}
+#chBox{display:flex;flex-direction:column;gap:8px;padding-bottom:190px;min-height:55vh}
 .bub{max-width:82%;padding:10px 13px;border-radius:18px;font-size:15.5px;line-height:1.4;white-space:pre-wrap;word-break:break-word;box-shadow:0 2px 8px rgba(21,24,29,.06)}
 .bub small{display:block;font-size:11px;opacity:.65;margin-top:3px;text-align:right}
 .bub.them{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
 .bub.me{align-self:flex-end;background:linear-gradient(135deg,#e5202b,#b50d17);color:#fff;border-bottom-right-radius:6px}
-.cbar{display:none;position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));z-index:4;max-width:560px;margin:0 auto;padding:8px 12px;gap:8px;align-items:flex-end;background:var(--bg)}
+.cbar{display:none;position:fixed;left:0;right:0;bottom:calc(114px + env(safe-area-inset-bottom));z-index:4;max-width:560px;margin:0 auto;padding:8px 12px;gap:8px;align-items:flex-end;background:var(--bg)}
 #p-chat.on .cbar{display:flex}
 .cbar textarea,.rbar textarea{height:46px;min-height:46px;box-sizing:border-box;overflow:auto}
 .cbar textarea{flex:1;resize:none;max-height:120px;border-radius:22px;padding:11px 16px;line-height:1.35}
@@ -846,8 +846,9 @@ button.cmb svg{width:22px;height:22px}
 <button class="btn ghost block" id="abClose" data-t="nt_close"></button></div></div>
 <div class="toast" id="toast"></div>
 
-<div class="sheet" id="up"><div class="sh-b"><div class="up-card up-min"><div class="up-qr"><div id="upQ"></div></div><div class="up-id" id="upC"></div><div class="up-clk" id="upT"></div><div class="up-hint" id="upH"></div></div>
-<button class="btn red block" id="upR" type="button" style="margin-top:12px"></button>
+<div class="sheet" id="up"><div class="sh-b"><div class="up-card up-min"><div class="up-qr"><div id="upQ"></div></div><div class="up-id" id="upC"></div><div class="up-hint" id="upH"></div></div>
+<button class="btn red block" id="upS" type="button" style="margin-top:12px"></button>
+<button class="btn ghost block" id="upR" type="button" style="margin-top:8px"></button>
 <button class="btn ghost block" id="upX" data-t="up_x" style="margin-top:12px"></button></div></div>
 <div class="sheet" id="dlv"><div class="sh-b"><h3 data-t="dl_t"></h3><div class="muted" id="dlvCodes" style="margin-bottom:8px"></div>
 <label data-t="dl_addr"></label><textarea id="dlvAddr" rows="2" maxlength="300"></textarea>
@@ -2408,42 +2409,59 @@ function qrSvg(text){
 /* ---- рухсатнома барои гирифтани бор ---- */
 const arrivedList = () => (pcData||[]).filter(p=>norm(p.status)==="arrived");
 const passBanner = list => list.length ? `<button class="up-top" type="button" data-up="1"><span class="ui">${ic3("wh3")}</span><span><b>${t("up_b")}</b><small>${t("up_s")}</small></span><span class="ug">›</span></button>` : "";
-let _upT = null, _upExp = 0, _upBusy = false;
+let _upTok = "", _upBusy = false;
 const upTx = (tj,ru) => lang==="ru" ? ru : tj;
-async function passLoad(){
+const upSp = tok => tok.slice(0,4)+" "+tok.slice(4);
+async function passLoad(reset){
   if(_upBusy) return; _upBusy = true;
   const q=$("#upQ"), c=$("#upC");
   q.innerHTML = `<div class="up-ld">${upTx("Интизор шавед…","Подождите…")}</div>`; c.textContent = "";
   try{
-    const d = await rpc("pass_new",{p_code:getCode(),p_phone:store.get("phone")||""});
+    const a = {p_code:getCode(),p_phone:store.get("phone")||""}; if(reset) a.p_reset = true;
+    const d = await rpc("pass_new",a);
     const tok = String(d&&d.token||"");
     if(!/^\d{8}$/.test(tok)) throw new Error("bad");
     const svg = qrSvg("IKP"+tok); if(!svg) throw new Error("qr");
-    q.innerHTML = svg; c.textContent = tok.slice(0,4)+" "+tok.slice(4);
-    _upExp = Date.now()+((+d.ttl||300)*1000)-3000;
+    _upTok = tok; q.innerHTML = svg; c.textContent = upSp(tok);
   }catch(e){
-    _upExp = 0; c.textContent = "";
-    q.innerHTML = `<div class="up-ld">${upTx("QR сохта нашуд. Интернетро санҷед ва «Навсозӣ»-ро пахш кунед.","Не удалось создать QR. Проверьте интернет и нажмите «Обновить».")}</div>`;
-  }finally{ _upBusy = false; passTick(); }
+    _upTok = ""; c.textContent = "";
+    q.innerHTML = `<div class="up-ld">${upTx("QR сохта нашуд. Интернетро санҷед ва «Боз кӯшиш кунед»-ро пахш кунед.","Не удалось создать QR. Проверьте интернет и нажмите «Повторить».")}</div>`;
+  }finally{ _upBusy = false; }
 }
-function passTick(){
-  const tm = $("#upT"); if(!tm) return;
-  if(!$("#up").classList.contains("on")) return;
-  if(!_upExp){ tm.textContent = ""; return; }
-  const left = Math.max(0, Math.ceil((_upExp-Date.now())/1000));
-  if(left<=0){ passLoad(); return; }
-  tm.textContent = upTx("Рамз эътибор дорад: ","Код действует: ")+Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+function qrPngBlob(text){
+  const m = QRGen(text,0); if(!m) return Promise.resolve(null);
+  const n=m.length, q=4, sc=10, W=(n+q*2)*sc, H=W+130;
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d");
+  x.fillStyle="#fff"; x.fillRect(0,0,W,H); x.fillStyle="#000";
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(m[r][c]) x.fillRect((c+q)*sc,(r+q)*sc,sc,sc);
+  x.textAlign="center"; x.fillStyle="#d4101b"; x.font="800 34px -apple-system,Arial,sans-serif"; x.fillText("IKROM CARGO",W/2,W+8);
+  x.fillStyle="#15181d"; x.font="800 54px -apple-system,Arial,sans-serif"; x.fillText(upSp(text.slice(3)),W/2,W+76);
+  return new Promise(r=>cv.toBlob(r,"image/png"));
+}
+async function passShare(){
+  if(!_upTok){ toast(upTx("QR ҳанӯз тайёр нест","QR ещё не готов")); return; }
+  const msg = upTx("IKROM CARGO: QR барои гирифтани бор. Рамз: "+upSp(_upTok)+". Онро ба корманди анбор нишон диҳед.","IKROM CARGO: QR для получения груза. Код: "+upSp(_upTok)+". Покажите его сотруднику склада.");
+  try{
+    const blob = await qrPngBlob("IKP"+_upTok);
+    if(blob){
+      const f = new File([blob],"ikrom-cargo-qr.png",{type:"image/png"});
+      if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f],text:msg}); return; }
+    }
+    if(navigator.share){ await navigator.share({text:msg}); return; }
+  }catch(e){ if(e && e.name==="AbortError") return; }
+  copy(msg);
 }
 function openPass(){
   if(!arrivedList().length) return;
-  $("#upH").textContent = upTx("Ин QR-ро ба корманди анбор нишон диҳед. Танҳо як маротиба ва 5 дақиқа кор мекунад.","Покажите этот QR сотруднику склада. Работает один раз и 5 минут.");
-  $("#upR").textContent = upTx("Навсозии рамз","Обновить код");
+  $("#upH").textContent = upTx("Ин QR-ро ба корманди анбор нишон диҳед. Агар худатон омада натавонед, QR-ро ба дӯсти боварибахш фиристед, то бори шуморо гирад. QR то супоридани борҳо кор мекунад.","Покажите этот QR сотруднику склада. Если не можете прийти сами, отправьте QR доверенному человеку: он заберёт груз. QR действует, пока грузы не выданы.");
+  $("#upS").textContent = upTx("Фиристодани QR ба дӯст","Отправить QR другу");
+  $("#upR").textContent = upTx("QR-и нав (кӯҳна бекор мешавад)","Новый QR (старый перестанет работать)");
   $("#up").classList.add("on"); passLoad();
-  clearInterval(_upT); _upT = setInterval(passTick,1000);
 }
-const closePass = () => { $("#up").classList.remove("on"); clearInterval(_upT); _upT = null; _upExp = 0; $("#upQ").innerHTML = ""; $("#upC").textContent = ""; };
+const closePass = () => { $("#up").classList.remove("on"); _upTok = ""; $("#upQ").innerHTML = ""; $("#upC").textContent = ""; };
 $("#upX").onclick = closePass;
-$("#upR").onclick = () => passLoad();
+$("#upS").onclick = passShare;
+$("#upR").onclick = () => { if(_upTok && !confirm(upTx("QR-и кӯҳна дигар кор намекунад. QR-и нав созем?","Старый QR перестанет работать. Создать новый?"))) return; passLoad(true); };
 $("#up").addEventListener("click",e=>{ if(e.target.id==="up") closePass(); });
 document.addEventListener("click",e=>{ if(e.target.closest("[data-up]")) openPass(); });
 const leftTxt = p => { const h = Math.max(0, Math.ceil((new Date(p.done_at).getTime()+12*3600e3-Date.now())/3600e3)); return h<=1 ? t("left_s") : t("left_h",{h}); };
