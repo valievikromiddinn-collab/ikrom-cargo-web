@@ -526,6 +526,45 @@ button.cmb svg{width:22px;height:22px}
 .cmrec .cmok{background:var(--red,var(--pri2,#d4101b))!important;color:#fff!important}
 .cmview{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.92);display:grid;place-items:center}
 .cmview img{max-width:96vw;max-height:92vh;object-fit:contain}
+
+/* ===== v39: clean parcel list ===== */
+.pr.pr2{border:1px solid var(--line);border-radius:20px;margin:0 0 12px;background:var(--card);box-shadow:0 2px 10px rgba(15,27,45,.05);overflow:hidden}
+.pr.pr2.open{border-color:var(--line);box-shadow:0 8px 24px rgba(15,27,45,.08)}
+.pr2 .pr-h{padding:14px 14px;gap:12px;min-height:72px}
+.pr2 .pr-i{width:46px;height:46px;border-radius:15px;padding:5px;background:var(--soft);box-shadow:none}
+.pr2.st2 .pr-i{background:#e8f7ee}
+.pr2 .pr-t b{font-size:18px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.pr2 .pr-t small{font-size:13.5px;color:var(--muted);margin-top:3px}
+.pr2.st2 .pr-t small{color:var(--ok);font-weight:700}
+.pr2 .pr-ch{font-size:26px;color:var(--muted);opacity:.7}
+.pr2 .pr-b{padding:0 16px 16px;border-top:1px solid var(--line)}
+.pr2 .rhint{margin:14px 0 4px;font-size:15px;line-height:1.4;color:var(--text);font-weight:600}
+.pr2 .rsteps{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 6px}
+.pr2 .rs{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.pr2 .rs::after{content:"";position:absolute;top:10px;left:calc(50% + 12px);width:calc(100% - 24px);height:3px;border-radius:2px;background:var(--line)}
+.pr2 .rs:last-child::after{display:none}.pr2 .rs.d::after{background:var(--ok)}
+.pr2 .rd{width:22px;height:22px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;color:#fff;position:relative;z-index:1}
+.pr2 .rd svg.i{width:13px;height:13px;vertical-align:0}
+.pr2 .rs.d .rd{background:var(--ok);border-color:var(--ok)}
+.pr2 .rs.c .rd{background:var(--pri2);border-color:var(--pri2);box-shadow:0 0 0 5px rgba(212,16,27,.15)}
+.pr2 .rs.c .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.pr2 .rs em{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);line-height:1.15}
+.pr2 .rs.c em{color:var(--pri2)}.pr2 .rs.d em{color:var(--text)}
+.pr2 .rs small{font-size:11px;color:var(--muted);font-weight:600;margin-top:-3px}
+.pr2 .pk-w{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:14px}
+.pr2 .pk-w div{background:var(--bg);border:0;border-radius:14px;padding:10px 12px;min-width:0}
+.pr2 .pk-w small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.pr2 .pk-w b{display:block;font-size:16px;margin-top:2px;color:var(--text)}
+.pr2 .pk-w .pr-p{background:var(--soft)}.pr2 .pk-w .pr-p b{color:var(--pri2)}
+.pr2 .dlv-c{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg)}
+.pr2 .pk-n{margin-top:12px;padding:11px 12px;font-size:14px}
+.pr2 .pk-f{margin-top:14px;padding-top:0;border-top:0}
+.pr2 .pk-f .dlv-b{padding:13px;font-size:15.5px;border-radius:14px;font-weight:800}
+.pr2 .rfoot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.pr2 .rfoot .pr-cp{display:grid!important;place-items:center;width:36px!important;height:36px!important;margin:0!important;padding:0;border-radius:11px}
+.pr2 .rfoot .pr-cp svg.i{width:17px;height:17px}
+.grp{margin:16px 4px 8px;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.3px}
+@media (prefers-color-scheme:dark){.pr2.st2 .pr-i{background:#12291b}}
 </style>
 </head>
 <body>
@@ -1063,10 +1102,15 @@ function parcelCard(p){
   const n = Math.max(stIdx(p),0);
   return `<div class="pk"><div class="pk-h"><span class="pk-i">${ic3(ICO3[n])}</span><div class="pk-t"><b>${esc(p.code)}</b><small>${t("updated")}: ${fmtD(p.updated_at)}</small></div><button class="pk-cp" data-cp="${esc(p.code)}" aria-label="copy">${ic("copy")}</button></div>${pBody(p)}</div>`;
 }
+function rowBody(p){
+  const i = stIdx(p);
+  const DT=[p.china_at,p.transit_at,p.arrived_at,p.status==="done"?p.done_at:null];
+  const steps = VIS.map((_,k)=>`<div class="rs ${k<i?"d":k===i?"c":""}"><span class="rd">${k<i?ic("check"):""}</span><em>${t(TLK[k])}</em>${DT[k]&&k<=i?`<small>${fmtS(DT[k])}</small>`:""}</div>`).join("");
+  return `<div class="rhint">${i<0?"":t(DK[i])}</div><div class="rsteps">${steps}</div>${i===2?dlvInfo(p):""}${pkInfo(p)}${p.note?`<div class="pk-n">${ic("chat")}<span>${esc(p.note)}</span></div>`:""}${i===2?`<div class="pk-f">${dlvBtn(p)}</div>`:""}<div class="rfoot"><span>${t("updated")}: ${fmtD(p.updated_at)}</span><button class="pk-cp pr-cp" data-cp="${esc(p.code)}" type="button" aria-label="copy">${ic("copy")}</button></div>`;
+}
 function parcelRow(p, open){
   const i = stIdx(p), n = Math.max(i,0);
-  const bar = VIS.map((_,k)=>`<i class="${k<i?"d":k===i?"c":""}"></i>`).join("");
-  return `<div class="pr ${open?"open":""}" data-pr="${esc(p.code)}"><button class="pr-h" type="button"><span class="pr-i">${ic3(ICO3[n])}</span><span class="pr-t"><b>${esc(p.code)}${i===2&&dlvReq(p)?` <i class="dlv-dot">${t("dl_t")}</i>`:""}</b><small>${stName(p)} · ${p.status==="done"&&p.done_at?leftTxt(p):fmtD(p.updated_at)}</small></span><span class="pr-bar">${bar}</span><span class="pr-ch">›</span></button><div class="pr-b">${pBody(p)}<button class="pk-cp pr-cp" data-cp="${esc(p.code)}" type="button">${ic("copy")} ${esc(p.code)}</button></div></div>`;
+  return `<div class="pr pr2 st${n} ${open?"open":""}" data-pr="${esc(p.code)}"><button class="pr-h" type="button"><span class="pr-i">${ic3(ICO3[n])}</span><span class="pr-t"><b>${esc(p.code)}${i===2&&dlvReq(p)?` <i class="dlv-dot">${t("dl_t")}</i>`:""}</b><small>${stName(p)} · ${p.status==="done"&&p.done_at?leftTxt(p):fmtD(p.updated_at)}</small></span><span class="pr-ch">›</span></button><div class="pr-b">${rowBody(p)}</div></div>`;
 }
 /* QR encoder: QRCode for JavaScript, (c) 2009 Kazuhiko Arase, MIT license */
 var QRGen=(function(){var M={};function R(n){return M[n.replace("./","")]}
@@ -2397,7 +2441,7 @@ function renderPc(){
   }
   if(pcView){
     const i = VIS.indexOf(pcView), list = pcData.filter(p=>norm(p.status)===pcView);
-    box.innerHTML = `<div class="ph"><button class="back" id="pcBack">${ic("back")}</button><h2>${i===2?whTitle(list):t(LK[i])}</h2><span class="n cnt">${list.length}</span></div><p class="pc-sub">${t(SUBK[i])}</p>` + (i===2 && list.length ? passBanner(list)+dlvBanner(list) : "") + (list.length ? viewList(list) + (i===2 ? totBox(list) : "") : `<div class="emp"><span>${ic3(CAT[i<3?i:4][1])}</span><p>${t("pc_none")}</p></div>`);
+    box.innerHTML = `<div class="ph"><button class="back" id="pcBack">${ic("back")}</button><h2>${i===2?whTitle(list):t(LK[i])}</h2><span class="n cnt">${list.length}</span></div><p class="pc-sub">${t(SUBK[i])}</p>` + (list.length ? viewList(list) + (i===2 ? totBox(list) : "") : `<div class="emp"><span>${ic3(CAT[i<3?i:4][1])}</span><p>${t("pc_none")}</p></div>`);
     $("#pcBack").onclick = ()=>{ pcView=null; renderPc(); window.scrollTo(0,0); };
     if(list.length) bindList(list);
     return;
