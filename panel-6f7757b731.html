@@ -203,6 +203,32 @@ nav button.on:before{content:"";position:absolute;top:-6px;width:26px;height:4px
 .inc .big{font-size:34px;font-weight:900;line-height:1.1}.inc .big small{font-size:15px;font-weight:700;opacity:.8}.inc>small{opacity:.8}
 .inc .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.inc .mini div{background:rgba(255,255,255,.12);border-radius:14px;padding:9px 6px;text-align:center}.inc .mini b{display:block;font-size:16px}.inc .mini small{opacity:.85;font-size:11.5px}
 .inc small,.inc .mini small{color:#fff}.chart{margin-top:10px}.chart .seg{margin-bottom:8px}.rowp{display:block;font-size:12px;color:var(--muted)}
+/* CM: чати медиа */
+.bub .mi{display:block;max-width:100%;border-radius:12px;margin:0 0 2px}
+.bub img.mi{width:240px;max-height:300px;object-fit:cover;background:rgba(0,0,0,.06);cursor:zoom-in}
+.bub video.mi{width:250px;max-height:320px;background:#000}
+.bub audio{display:block;width:230px;max-width:100%;height:40px}
+.bub a.mf{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:underline;word-break:break-all}
+.bub a.mf span{opacity:.7;font-size:12px;white-space:nowrap}
+button.cmb{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;padding:0;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--muted)!important}
+button.cmb.cmmic{background:var(--red,var(--pri2,#d4101b))!important;color:#fff!important;border:0!important}
+button.cmb svg{width:22px;height:22px}
+#cmPop{position:fixed;z-index:9998;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;min-width:170px}
+#cmPop button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:12px 14px;font-size:15px;font-weight:600;color:var(--text);text-align:left;border-radius:12px}
+#cmPop svg{width:22px;height:22px;color:var(--red,var(--pri2,#d4101b))}
+#cmUp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(130px + env(safe-area-inset-bottom));z-index:9999;background:#15181d;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;display:none}
+.cmrecing>*:not(.cmrec){display:none!important}
+.cmrec{display:flex;flex:1;align-items:center;gap:10px;min-width:0}
+.cmrec span{flex:1;color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmrec b{font-variant-numeric:tabular-nums}
+.cmdot{width:12px;height:12px;border-radius:50%;background:#e11d2a;animation:cmbl 1s infinite;flex:none}
+@keyframes cmbl{50%{opacity:.25}}
+.cmrec button{border:0!important;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;padding:0}
+.cmrec button svg{width:22px;height:22px}
+.cmrec .cmx{background:var(--bg)!important;color:var(--text)!important;border:1px solid var(--line)!important}
+.cmrec .cmok{background:var(--red,var(--pri2,#d4101b))!important;color:#fff!important}
+.cmview{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.92);display:grid;place-items:center}
+.cmview img{max-width:96vw;max-height:92vh;object-fit:contain}
 </style>
 </head>
 <body>
@@ -742,10 +768,10 @@ $("#thBack").onclick=()=>closeThread();
 async function loadThread(quiet){
   if(!TH)return;const code=TH.code;
   try{
-    const rows=await rpc("admin_chat_get",{p_code:code});if(!TH||TH.code!==code)return;
+    const rows=await rpc("admin_chat_get2",{p_code:code});if(!TH||TH.code!==code)return;
     const last=rows.length?rows[rows.length-1].id:0;if(quiet&&last===thLast)return;
     const box=$("#msgs");const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<80||!thLast;
-    box.innerHTML=rows.map(m=>`<div class="bub ${m.sender}">${esc(m.body)}<small>${fmt(m.created_at)}</small></div>`).join("")||'<div class="empty">Ҳанӯз паём нест</div>';
+    box.innerHTML=rows.map(m=>`<div class="bub ${m.sender}">${m.kind&&m.media_path?CM.html(m):esc(m.body)}<small>${fmt(m.created_at)}</small></div>`).join("")||'<div class="empty">Ҳанӯз паём нест</div>';
     thLast=last;if(atEnd)box.scrollTop=box.scrollHeight;
   }catch(e){if(!quiet)toast(net(e))}
 }
@@ -1212,6 +1238,195 @@ function wpPrompt(){
 }
 setInterval(()=>{if(PIN&&!wpDone)wpInit()},4000);
 
+
+/* ===== ЧАТ: акс · видео · файл · овоз (CM) ===== */
+const CM=(()=>{
+  let C=null,busy=false,rec=null,els=null,tmr=null,ins={};
+  const MAXV=30*1024*1024,MAXF=10*1024*1024,MAXREC=180;
+  const ru=()=>!!(C&&C.ru&&C.ru());
+  const tx=(a,b)=>ru()?b:a;
+  const MIME={pdf:"application/pdf",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xls:"application/vnd.ms-excel",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",txt:"text/plain",zip:"application/zip",mp4:"video/mp4",mov:"video/quicktime",webm:"video/webm",m4a:"audio/mp4",mp3:"audio/mpeg",aac:"audio/aac",ogg:"audio/ogg",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",heic:"image/jpeg"};
+  const EXT={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/quicktime":"mov","video/webm":"webm","audio/mp4":"m4a","audio/mpeg":"mp3","audio/webm":"webm","audio/ogg":"ogg","audio/aac":"aac","audio/x-m4a":"m4a","application/pdf":"pdf","application/zip":"zip","text/plain":"txt","application/msword":"doc","application/vnd.openxmlformats-officedocument.wordprocessingml.document":"docx","application/vnd.ms-excel":"xls","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"xlsx"};
+  const I={
+    clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l8.6-8.6a3.7 3.7 0 015.2 5.2l-8.6 8.6a1.8 1.8 0 01-2.6-2.6l7.9-7.9"/></svg>',
+    mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
+    img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M21 16l-5-5-8 8"/></svg>',
+    vid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg>',
+    doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>'
+  };
+  const cleanMime=(t,n)=>{let m=String(t||"").split(";")[0].trim().toLowerCase();if(!m||m==="application/octet-stream"){const e=(String(n||"").split(".").pop()||"").toLowerCase();m=MIME[e]||m}return m};
+  const rid=()=>{const a=new Uint8Array(6);crypto.getRandomValues(a);return Date.now().toString(36)+Array.from(a).map(x=>x.toString(16).padStart(2,"0")).join("")};
+  const fsz=n=>n>=1048576?(n/1048576).toFixed(1)+" МБ":Math.max(1,Math.round(n/1024))+" КБ";
+  function prog(t){let e=document.getElementById("cmUp");if(!e){e=document.createElement("div");e.id="cmUp";document.body.appendChild(e)}if(t==null){e.style.display="none";return}e.textContent=t;e.style.display="block"}
+  function toast(m){try{C.toast(m)}catch(e){}}
+  function put(path,blob,mime,onp){
+    return new Promise((res,rej)=>{
+      const x=new XMLHttpRequest();
+      x.open("POST",C.url+"/storage/v1/object/chat/"+path);
+      x.setRequestHeader("apikey",C.key);
+      if(/^eyJ/.test(C.key))x.setRequestHeader("Authorization","Bearer "+C.key);
+      x.setRequestHeader("Content-Type",mime);x.setRequestHeader("x-upsert","false");
+      x.timeout=180000;
+      x.upload.onprogress=e=>{if(e.lengthComputable&&onp)onp(e.loaded/e.total)};
+      x.onload=()=>{if(x.status>=200&&x.status<300)return res();let m="HTTP "+x.status;try{const j=JSON.parse(x.responseText);m=j.message||j.error||m}catch(e){}rej(new Error(m))};
+      x.onerror=()=>rej(new Error(tx("Алоқа нест","Нет связи")));
+      x.ontimeout=()=>rej(new Error(tx("Вақт гузашт","Время вышло")));
+      x.send(blob);
+    });
+  }
+  async function loadImg(file){
+    try{if(window.createImageBitmap)return await createImageBitmap(file)}catch(e){}
+    return await new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error(tx("Акс кушода нашуд","Не удалось открыть фото")))};i.src=u});
+  }
+  async function compress(file){
+    const i=await loadImg(file),W=i.naturalWidth||i.width,H=i.naturalHeight||i.height,k=Math.min(1,1600/Math.max(W,H));
+    const c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
+    c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.78));
+    if(!b)throw new Error(tx("Акс кор карда нашуд","Не удалось обработать фото"));
+    return b;
+  }
+  async function sendBlob(blob,mime,name,kind,dur){
+    if(busy)return;busy=true;
+    try{
+      if(!C.folder())throw new Error(tx("Аввал ворид шавед","Сначала войдите"));
+      const lim=kind==="video"?MAXV:MAXF;
+      if(blob.size>lim)throw new Error(kind==="video"?tx("Видео аз 30 МБ калон аст. Кӯтоҳтар гиред.","Видео больше 30 МБ. Снимите короче."):tx("Файл аз 10 МБ калон аст","Файл больше 10 МБ"));
+      const e=EXT[mime]||((String(name).split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,5)||"bin");
+      const path=C.folder()+"/"+rid()+"."+e;
+      prog(tx("Боргузорӣ…","Загрузка…")+" 0%");
+      await put(path,blob,mime,p=>prog(tx("Боргузорӣ…","Загрузка…")+" "+Math.round(p*100)+"%"));
+      await C.send({kind,path,name:String(name).slice(0,120),size:blob.size,dur:dur||null});
+      prog(null);
+      if(C.done)C.done();
+    }catch(err){prog(null);toast((err&&err.message)||tx("Хато","Ошибка"))}
+    busy=false;
+  }
+  async function sendFile(file){
+    let mime=cleanMime(file.type,file.name),name=file.name||"file",blob=file,kind;
+    if(mime.indexOf("image/")===0){
+      kind="image";
+      if(mime!=="image/gif"){
+        try{blob=await compress(file);mime="image/jpeg";name=(name.replace(/\.[^.]+$/,"")||"photo")+".jpg"}
+        catch(e){toast(e.message);return}
+      }
+    }else if(mime.indexOf("video/")===0)kind="video";
+    else if(mime.indexOf("audio/")===0)kind="audio";
+    else kind="file";
+    await sendBlob(blob,mime,name,kind,null);
+  }
+  function html(m){
+    if(!m||!m.kind||!m.media_path)return "";
+    const E=C&&C.esc?C.esc:(s=>String(s));
+    const u=C.url+"/storage/v1/object/public/chat/"+String(m.media_path).split("/").map(encodeURIComponent).join("/");
+    const n=E(m.media_name||"");
+    if(m.kind==="image")return '<img class="mi cmimg" loading="lazy" alt="" src="'+u+'">';
+    if(m.kind==="video")return '<video class="mi" controls playsinline preload="metadata" src="'+u+'#t=0.1"></video>';
+    if(m.kind==="audio")return '<audio controls preload="metadata" src="'+u+'"></audio>';
+    return '<a class="mf" href="'+u+'" target="_blank" rel="noopener">'+I.doc.replace("<svg ",'<svg width="20" height="20" ')+'<b style="font-weight:600">'+(n||tx("Файл","Файл"))+'</b>'+(m.media_size?'<span>'+fsz(m.media_size)+'</span>':"")+'</a>';
+  }
+  /* ---- сабти овоз ---- */
+  async function recStart(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast(tx("Сабти овоз дар ин браузер нест","Запись голоса не поддерживается"));return false}
+    let st;
+    try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast(tx("Иҷозати микрофон дода нашуд","Нет доступа к микрофону"));return false}
+    const types=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"];
+    const mt=types.find(x=>{try{return MediaRecorder.isTypeSupported(x)}catch(e){return false}})||"";
+    let mr;
+    try{mr=new MediaRecorder(st,mt?{mimeType:mt}:undefined)}catch(e){st.getTracks().forEach(t=>t.stop());toast(tx("Сабти овоз кор накард","Запись не удалась"));return false}
+    const chunks=[];
+    mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    rec={mr,st,chunks,t0:Date.now(),mt:mr.mimeType||mt||"audio/mp4"};
+    mr.start(250);
+    return true;
+  }
+  function recStop(cancel){
+    return new Promise(res=>{
+      if(!rec)return res(null);
+      const r=rec;rec=null;
+      r.mr.onstop=()=>{
+        r.st.getTracks().forEach(t=>t.stop());
+        if(cancel)return res(null);
+        res({blob:new Blob(r.chunks,{type:r.mt}),dur:Math.round((Date.now()-r.t0)/1000),mt:r.mt});
+      };
+      try{r.mr.stop()}catch(e){r.st.getTracks().forEach(t=>t.stop());res(null)}
+    });
+  }
+  async function recBegin(){
+    if(rec||busy)return;
+    if(!(await recStart()))return;
+    els.bar.classList.add("cmrecing");
+    const ui=document.createElement("div");ui.className="cmrec";
+    ui.innerHTML='<button class="cmx" aria-label="x">'+I.x+'</button><i class="cmdot"></i><b class="cmtm">0:00</b><span>'+tx("Сабт мешавад…","Запись…")+'</span><button class="cmok" aria-label="ok">'+I.send+'</button>';
+    els.bar.appendChild(ui);els.ui=ui;
+    ui.querySelector(".cmx").onclick=()=>recEnd(false);
+    ui.querySelector(".cmok").onclick=()=>recEnd(true);
+    tmr=setInterval(()=>{
+      if(!rec)return;
+      const s=Math.floor((Date.now()-rec.t0)/1000);
+      ui.querySelector(".cmtm").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+      if(s>=MAXREC)recEnd(true);
+    },250);
+  }
+  async function recEnd(send){
+    clearInterval(tmr);
+    const ui=els.ui,r=await recStop(!send);
+    if(ui)ui.remove();
+    els.bar.classList.remove("cmrecing");sync();
+    if(!r||!send)return;
+    if(r.dur<1){toast(tx("Хеле кӯтоҳ аст","Слишком коротко"));return}
+    const mime=cleanMime(r.mt,""),e=EXT[mime]||"m4a";
+    await sendBlob(r.blob,mime,"voice."+e,"audio",r.dur);
+  }
+  /* ---- равзана ва тугмаҳо ---- */
+  function closePop(){const p=document.getElementById("cmPop");if(p)p.remove()}
+  function pop(){
+    closePop();
+    const r=els.bar.getBoundingClientRect(),p=document.createElement("div");p.id="cmPop";
+    p.innerHTML='<button data-k="img">'+I.img+'<span>'+tx("Акс","Фото")+'</span></button><button data-k="vid">'+I.vid+'<span>'+tx("Видео","Видео")+'</span></button><button data-k="doc">'+I.doc+'<span>'+tx("Файл","Файл")+'</span></button>';
+    p.style.left=Math.max(8,r.left+8)+"px";p.style.bottom=(window.innerHeight-r.top+6)+"px";
+    document.body.appendChild(p);
+    p.onclick=e=>{const b=e.target.closest("button");if(!b)return;closePop();ins[b.dataset.k].click()};
+    setTimeout(()=>document.addEventListener("click",closePop,{once:true}),0);
+  }
+  function mkInput(k,accept,multi){
+    const i=document.createElement("input");i.type="file";i.accept=accept;if(multi)i.multiple=true;i.style.display="none";
+    i.onchange=async()=>{const fs=Array.from(i.files||[]);i.value="";for(const f of fs)await sendFile(f)};
+    document.body.appendChild(i);ins[k]=i;
+  }
+  function sync(){
+    if(!els||rec)return;
+    const has=els.input.value.trim().length>0;
+    els.send.style.display=has?"":"none";
+    els.mic.style.display=has?"none":"";
+  }
+  function btn(cls,svg,label){const b=document.createElement("button");b.type="button";b.className=cls;b.setAttribute("aria-label",label);b.innerHTML=svg;return b}
+  function mount(bar,input,send){
+    if(!bar||!input||!send||bar.dataset.cm)return;bar.dataset.cm="1";
+    mkInput("img","image/*",true);mkInput("vid","video/*",false);
+    mkInput("doc",".pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,application/pdf,text/plain,application/zip",true);
+    const clip=btn("cmb",I.clip,tx("Замима","Вложение")),mic=btn("cmb cmmic",I.mic,tx("Овоз","Голос"));
+    bar.insertBefore(clip,bar.firstChild);bar.insertBefore(mic,send);
+    els={bar,input,send,clip,mic,ui:null};
+    clip.onclick=e=>{e.preventDefault();e.stopPropagation();pop()};
+    mic.onclick=e=>{e.preventDefault();recBegin()};
+    input.addEventListener("input",sync);
+    setInterval(sync,500);sync();
+  }
+  document.addEventListener("click",e=>{
+    const i=e.target&&e.target.closest&&e.target.closest("img.cmimg");if(!i)return;
+    const o=document.createElement("div");o.className="cmview";o.innerHTML='<img alt="" src="'+i.src+'">';
+    o.onclick=()=>o.remove();document.body.appendChild(o);
+  });
+  return {init:o=>{C=o},mount,html,sync};
+})();
+
+CM.init({url:SB.url,key:SB.key,esc:esc,toast:toast,folder:()=>"admin",
+  send:m=>{if(!TH)throw new Error("Чат кушода нест");return rpc("admin_chat_send_media",{p_code:TH.code,p_kind:m.kind,p_path:m.path,p_name:m.name,p_size:m.size,p_dur:m.dur})},
+  done:()=>{thLast=0;loadThread()}});
+CM.mount($("#th .cb"),$("#thIn"),$("#thSend"));
 </script>
 </body>
 </html>
