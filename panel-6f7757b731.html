@@ -699,7 +699,16 @@ async function loadDlv(quiet){
       return `<div class="card dl"><div class="hd"><span class="av">${esc(ini(r.name))}</span><div style="flex:1;min-width:0"><b>${esc(r.name||r.code)}</b><br><small>${esc(r.code)} · ${fmt(r.created_at)}</small></div></div><p>${esc(lines)}</p>
       <div class="two" style="margin-top:8px">${r.phone?`<a class="btn ghost sm" href="${tel(r.phone)}">Занг задан</a>`:`<span></span>`}<button class="btn ghost sm" data-chat="${esc(r.code)}" data-n="${esc(r.name||"")}" data-p="${esc(r.phone||"")}">Чат</button></div>
       <div class="two">${r.dlv_state===0?`<button class="btn red sm" data-id="${r.id}" data-st="1">Қабул кардан</button>`:`<span></span>`}${r.dlv_state<2?`<button class="btn sm" data-id="${r.id}" data-st="2">Расонида шуд</button>`:`<button class="btn ghost sm" data-id="${r.id}" data-st="0">Баргардонидан</button>`}</div></div>`}).join(""):'<div class="empty">Дархост нест</div>';
-    $$("[data-st]",el).forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc("admin_dlv_set",{p_id:+b.dataset.id,p_state:+b.dataset.st});toast(b.dataset.st==="1"?"Қабул шуд. Ба муштарӣ паём рафт":b.dataset.st==="2"?"Расонида шуд":"Баргардонида шуд");loadDlv();poll()}catch(e){toast(net(e));b.disabled=false}});
+    $$("[data-st]",el).forEach(b=>b.onclick=async()=>{
+    const id=+b.dataset.id, st=+b.dataset.st;
+    const run=async(extra)=>{try{await rpc("admin_dlv_set",Object.assign({p_id:id,p_state:st},extra||{}));toast(st===1?"Қабул шуд. Ба муштарӣ паём рафт":st===2?"Расонида шуд":"Баргардонида шуд");loadDlv();poll();return true}catch(e){toast(net(e));return false}};
+    if(st===1){
+      openSheet(`<h3>Курер</h3><small>Ном ва телефони курер ба муштарӣ мефиристад</small><label>Номи курер</label><input id="cn" value="${esc(ls.g("acn"))}" placeholder="Ном"><label>Телефони курер</label><input id="cp" inputmode="tel" value="${esc(ls.g("acp"))}" placeholder="+992..."><button class="btn red" style="width:100%;margin-top:16px" id="cok">Қабул кардан</button>`);
+      $("#cok").onclick=async()=>{const cn=$("#cn").value.trim(),cp=$("#cp").value.trim();if(!cn||!cp){toast("Ном ва телефони курерро нависед");return}$("#cok").disabled=true;if(await run({p_cname:cn,p_cphone:cp})){ls.s("acn",cn);ls.s("acp",cp);closeSheet()}else $("#cok").disabled=false};
+      return;
+    }
+    b.disabled=true;if(!(await run()))b.disabled=false;
+  });
     $$("[data-chat]",el).forEach(b=>b.onclick=()=>openThread(b.dataset.chat,b.dataset.n,b.dataset.p));
   }catch(e){if(!quiet)el.innerHTML='<div class="empty">'+esc(net(e))+'</div>'}
 }
