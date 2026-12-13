@@ -189,6 +189,7 @@ nav button.on:before{content:"";position:absolute;top:-6px;width:26px;height:4px
 .scanbig div{flex:1}.scanbig b{display:block;font-size:19px}.scanbig small{color:#fff;opacity:.9;font-size:13px;display:block}.scanbig>span{opacity:.8}
 .qa3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .qa3 button{position:relative;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:700;box-shadow:var(--shadow);line-height:1.15;text-align:center}
+.qa3.two{grid-template-columns:repeat(2,1fr)}
 .qa3 i{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:var(--red);background:var(--soft)}
 .qa3 .qb{position:absolute;top:6px;right:8px;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px}
 .st4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -487,7 +488,8 @@ function paintHome(){
   if(s.arrived&&INC&&INC.no_price)al.push(`<button class="al" data-g="parcels" data-s="arrived"><i>${IH.clock}</i><div><b>${INC.no_price} бори омода бе нарх</b><small>Вазн ва нархро дароред</small></div><span class="go">${IH.gt}</span></button>`);
   const tiles=[["china","Чин","Дар анбори Чин","#64748b",s.china],["transit","Дар роҳ","Ба Тоҷикистон меояд","var(--amb)",s.transit],["arrived","Омода","Барои гирифтан","var(--ok)",s.arrived],["done","Дода шуд","Супорида шуд","#475569",s.done]];
   el.innerHTML=`<button class="scanbig" data-q="scan"><i>${IH.qr}</i><div><b>Супоридани бор</b><small>QR-и муштариро скан кунед</small></div><span>${IH.gt}</span></button>
-  <div class="qa3"><button data-q="add"><i>${IH.plus}</i>Бор илова</button><button data-q="bc"><i>${IH.send}</i>Паём ба ҳама</button><button data-q="dl"><i>${IH.pin}</i>Дастафка${s.dlv_new?`<span class="qb">${s.dlv_new}</span>`:""}</button></div>
+  <button class="scanbig" data-q="add"><i>${IH.plus}</i><div><b>Бор илова</b><small>Бори нав сабт кунед</small></div><span>${IH.gt}</span></button>
+  <div class="qa3 two"><button data-q="bc"><i>${IH.send}</i>Паём ба ҳама</button><button data-q="dl"><i>${IH.pin}</i>Дастафка${s.dlv_new?`<span class="qb">${s.dlv_new}</span>`:""}</button></div>
   <div class="sec"><b>Борҳо</b><small>${s.parcels} ҳамагӣ · ${s.customers} муштарӣ</small></div>
   <div class="st4">${tiles.map(t=>`<button data-g="parcels" data-s="${t[0]}" style="--c:${t[3]}"><b>${t[4]}</b><span>${t[1]}</span><small>${t[2]}</small></button>`).join("")}</div>
   ${incHtml()}
