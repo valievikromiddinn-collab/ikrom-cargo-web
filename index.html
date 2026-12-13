@@ -565,6 +565,25 @@ button.cmb svg{width:22px;height:22px}
 .pr2 .rfoot .pr-cp svg.i{width:17px;height:17px}
 .grp{margin:16px 4px 8px;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.3px}
 @media (prefers-color-scheme:dark){.pr2.st2 .pr-i{background:#12291b}}
+
+/* ===== v39b: modern stepper ===== */
+.pr2 .rhint{margin:16px 2px 20px;font-size:15px;font-weight:600;color:#44546b}
+.pr2 .rsteps{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 4px}
+.pr2 .rst{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.pr2 .rst:not(:last-child)::after{content:"";position:absolute;top:24px;left:calc(50% + 32px);width:calc(100% - 64px);height:5px;border-radius:5px;background:repeating-linear-gradient(90deg,#d5dce8 0 6px,transparent 6px 11px)}
+.pr2 .rst.d:not(:last-child)::after{background:#22c55e}
+.pr2 .rst.d.pre::after{background:linear-gradient(90deg,#22c55e,#ef4444)}
+.pr2 .ric{position:relative;z-index:1;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px dashed #cfd7e4;color:#a3aec0}
+.pr2 .ric svg.i{width:25px;height:25px;vertical-align:0}
+.pr2 .rst.d .ric{border:0;background:linear-gradient(150deg,#34d27b,#128a43);color:#fff;box-shadow:0 8px 16px rgba(22,163,74,.3),inset 0 1px 0 rgba(255,255,255,.4)}
+.pr2 .rst.c .ric{border:0;background:linear-gradient(150deg,#ff5a63,#bd0d19);color:#fff;box-shadow:0 0 0 5px rgba(229,32,43,.13),0 0 0 10px rgba(229,32,43,.07),0 10px 20px rgba(212,16,27,.38),inset 0 1px 0 rgba(255,255,255,.4)}
+.pr2 .rtick{position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:#fff;color:#16a34a;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+.pr2 .rtick svg.i{width:11px;height:11px;vertical-align:0}
+.pr2 .rst em{font-style:normal;font-weight:800;font-size:13px;margin-top:4px;color:var(--text)}
+.pr2 .rst.n em{color:#a3aec0}.pr2 .rst.c em{color:var(--pri2)}
+.pr2 .rdate{font-size:11.5px;font-weight:700;color:var(--muted);background:var(--bg);border-radius:8px;padding:3px 7px}
+.pr2 .rst.c .rdate{background:var(--soft);color:var(--pri2)}.pr2 .rst.n .rdate{visibility:hidden}
+@media (prefers-color-scheme:dark){.pr2 .rhint{color:#b6bdc9}.pr2 .ric{border-color:#3a3f4a;color:#6b7280}.pr2 .rst:not(:last-child)::after{background:repeating-linear-gradient(90deg,#3a3f4a 0 6px,transparent 6px 11px)}}
 </style>
 </head>
 <body>
@@ -1105,7 +1124,7 @@ function parcelCard(p){
 function rowBody(p){
   const i = stIdx(p);
   const DT=[p.china_at,p.transit_at,p.arrived_at,p.status==="done"?p.done_at:null];
-  const steps = VIS.map((_,k)=>`<div class="rs ${k<i?"d":k===i?"c":""}"><span class="rd">${k<i?ic("check"):""}</span><em>${t(TLK[k])}</em>${DT[k]&&k<=i?`<small>${fmtS(DT[k])}</small>`:""}</div>`).join("");
+  const steps = VIS.map((_,k)=>`<div class="rst ${k<i?"d":k===i?"c":"n"}${k===i-1?" pre":""}"><span class="ric">${ic(STIC[k])}${k<i?`<span class="rtick">${ic("check")}</span>`:""}</span><em>${t(TLK[k])}</em><span class="rdate">${DT[k]&&k<=i?fmtS(DT[k]):"—"}</span></div>`).join("");
   return `<div class="rhint">${i<0?"":t(DK[i])}</div><div class="rsteps">${steps}</div>${i===2?dlvInfo(p):""}${pkInfo(p)}${p.note?`<div class="pk-n">${ic("chat")}<span>${esc(p.note)}</span></div>`:""}${i===2?`<div class="pk-f">${dlvBtn(p)}</div>`:""}<div class="rfoot"><span>${t("updated")}: ${fmtD(p.updated_at)}</span><button class="pk-cp pr-cp" data-cp="${esc(p.code)}" type="button" aria-label="copy">${ic("copy")}</button></div>`;
 }
 function parcelRow(p, open){
