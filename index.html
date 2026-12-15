@@ -209,6 +209,12 @@ nav .mid span{width:62px;height:62px;border-radius:50%;margin:-34px auto 4px;dis
 .toast.show{opacity:1}
 
 @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.onb-in input[type=password]{display:block;width:100%;box-sizing:border-box;letter-spacing:.35em;font-size:18px}
+.onb-link{display:block;width:100%;margin-top:14px;padding:10px;border:0;background:none;color:var(--pri2);font:inherit;font-weight:700;text-align:center}
+.onb-p.pin-h{font-size:12.5px;margin-top:8px}
+#pinm{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(16,24,40,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#pinm .upd-c input{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:14px;border:1.5px solid #e0e3ea;border-radius:12px;font:inherit;font-size:18px;text-align:center;letter-spacing:.35em}
+#pinm .upd-c .pm-e{margin-top:10px;min-height:18px;font-size:13.5px;color:#d4101b}
 /* ===== навсозии барнома ===== */
 #upd{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(16,24,40,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:spT .35s ease both}
 .upd-c{width:100%;max-width:360px;background:#fff;border-radius:24px;padding:28px 24px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
@@ -607,6 +613,11 @@ button.cmb svg{width:22px;height:22px}
       <label data-t="name_l"></label><input id="rName" data-ph="name_ph" autocomplete="name">
       <label data-t="phone_l"></label>
       <div class="phone"><span>+992</span><input id="rPhone" type="tel" inputmode="tel" data-ph="phone_ph" autocomplete="tel-national"></div>
+      <label data-t="cpin_l"></label>
+      <input id="rPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">
+      <label data-t="pin2_l"></label>
+      <input id="rPin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">
+      <p class="onb-p pin-h" data-t="pin_hint"></p>
       <label data-t="wh_pick"></label>
       <div class="wh2">
         <button data-wh="Душанбе" class="on"><i data-ic="building"></i><span>Душанбе</span></button>
@@ -614,6 +625,29 @@ button.cmb svg{width:22px;height:22px}
       </div>
       <div class="onb-err" id="rErr"></div>
       <button class="btn block acc" id="rGo" data-t="reg_btn"></button>
+      <button class="onb-link" id="toLogin" data-t="have_acc"></button>
+    </section>
+    <section id="onbL" hidden>
+      <h1 data-t="log_t"></h1>
+      <p class="onb-p" data-t="log_p"></p>
+      <label data-t="phone_l"></label>
+      <div class="phone"><span>+992</span><input id="lPhone" type="tel" inputmode="tel" data-ph="phone_ph" autocomplete="tel-national"></div>
+      <label data-t="cpin_l"></label>
+      <input id="lPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password">
+      <div class="onb-err" id="lErr"></div>
+      <button class="btn block acc" id="lGo" data-t="login"></button>
+      <button class="onb-link" id="toReg" data-t="no_acc"></button>
+    </section>
+    <section id="onbP" hidden>
+      <div class="onb-ic"><i data-ic="check"></i></div>
+      <h1 data-t="np_t"></h1>
+      <p class="onb-p" data-t="np_p"></p>
+      <label data-t="cpin_l"></label>
+      <input id="pPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">
+      <label data-t="pin2_l"></label>
+      <input id="pPin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">
+      <div class="onb-err" id="pErr"></div>
+      <button class="btn block acc" id="pGo" data-t="save"></button>
     </section>
     <section id="onb3" hidden>
       <div class="ok-ring"><i data-ic="check"></i></div>
@@ -656,7 +690,7 @@ button.cmb svg{width:22px;height:22px}
           <button class="pill sq" id="heroEdit" aria-label="edit"><i data-ic="pencil"></i></button>
         </div>
       </div>
-      <div class="edit" id="heroForm"><input id="pfName" data-ph="name_ph" autocomplete="name"><input id="pfPhone" type="tel" inputmode="tel" data-ph="phone_ph" autocomplete="tel"><div class="row"><button class="btn acc" id="pfSave" data-t="save"></button><button class="btn ghost" id="pfCancel" aria-label="cancel">×</button></div></div>
+      <div class="edit" id="heroForm"><input id="pfName" data-ph="name_ph" autocomplete="name"><input id="pfPhone" type="tel" inputmode="tel" data-ph="phone_ph" autocomplete="tel"><div class="row"><button class="btn acc" id="pfSave" data-t="save"></button><button class="btn ghost" id="pfCancel" aria-label="cancel">×</button></div><button class="btn" id="pfPin" type="button" data-t="pin_change" style="margin-top:8px;width:100%;background:rgba(255,255,255,.18);color:#fff"></button></div>
       <div class="route"><span data-t="china"></span><div class="line"><i class="trk" data-ic="truck"></i></div><span data-t="tj"></span></div>
       <div class="hint" id="heroHint" data-t="code_hint"></div>
     </div>
@@ -750,7 +784,7 @@ button.cmb svg{width:22px;height:22px}
       <button class="prw" id="pmAbout"><span class="pi" data-i3="boss3"></span><div><b data-t="ab_row"></b></div><span class="ar">›</span></button>
       <div class="prw"><span class="pi" data-i3="globe3"></span><div><b data-t="pr_lang"></b></div><div class="lang"><button data-l="tg">TJ</button><button data-l="ru">RU</button></div></div>
     </div>
-    <div class="muted" style="text-align:center;margin:16px 0 4px;font-size:13px">IKROM CARGO · v39 · 15.12.2026</div>
+    <div class="muted" style="text-align:center;margin:16px 0 4px;font-size:13px">IKROM CARGO · v40 · 16.12.2026</div>
   </section>
 
   <section class="page" id="p-wh">
@@ -860,7 +894,7 @@ const BANNED = {
  ru:["Наркотики, оружие, его части и принадлежности, патроны","Взрывчатые вещества, фейерверки, петарды","Аэрозоли, сжатые газы, легковоспламеняющиеся жидкости (краски, лаки, клей, парфюм)","Токсичные, инфекционные и радиоактивные вещества","Контрафакт (реплики) и пиратская продукция","Животные, живые растения и семена","Скоропортящиеся продукты","Алкоголь и табак (только по разрешению и с ограничениями)","Некоторые лекарства, косметика и некоторые виды батарей","Наличные деньги, драгоценные металлы, ювелирные изделия"]
 };
 const T = {
- tg:{ ig_app:"Кушодан дар барномаи Instagram",ig_cp:"Нусха",ig_ld:"Боргирӣ…",ig_n:"Агар саҳифа кушода нашавад, «Нусха»-ро пахш кунед ва пайвандро дар браузер гузоред.",ig_ok:"Пайванд нусха шуд",soon:"Ба зудӣ",up_q:"Ин QR-ро ба корманди анбор скан кунонед",up_b:"Омадед гирифтани бор?",up_s:"Ба корманди анбор нишон диҳед",up_t:"Рухсатнома барои гирифтани бор",up_n:"Ном",up_c:"Рамзи муштарӣ",up_w:"Анбор",up_l:"Борҳои омода",up_h:"Ин саҳифаро ба корманди анбор нишон диҳед. Пас аз супоридан борҳо худкор аз барнома нест мешаванд.",up_x:"Пӯшидан",left_h:"боқӣ {h} соат",left_s:"камтар аз 1 соат",bn_h:"Пеш аз фармоиш инро бинед",bn_hs:"Рӯйхати чизҳое, ки ба Тоҷикистон оварда намешаванд ё маҳдуданд",bn_q:"Ҷустуҷӯ: масалан атр, батарея…",bn_red:"Қатъиян манъ",bn_red_s:"Инҳоро ба мо нафиристед ва фармоиш надиҳед",bn_am:"Танҳо бо шарт",bn_am_s:"Пеш аз харид аз мо пурсед",bn_none:"Дар рӯйхат нест. Агар шубҳа дошта бошед, аз мо пурсед.",bn_ask:"Шубҳа доред?",bn_ask_s:"Пеш аз харид аз мо пурсед, то бор дар гумрук боз намонад.",bn_chat:"Чат бо мо",bn_ct:"Тамос",bn_open:"Рӯйхати пурра",ab_row:"Муассис",ab_p1:"Соҳибкор, муассис ва роҳбари ширкати логистикии IKROM CARGO, инчунин созандаи чандин барнома ва системаҳои рақамӣ.",ab_p2:"Дар соҳаи логистика ва технология фаъолият намуда, ба сохтани системаҳо ва барномаҳои муосир машғул аст.",ab_p3:"Яке аз лоиҳаҳои ӯ барномаи системавии IKROM CARGO мебошад.",ab_v1:"Логистика",ab_v2:"Технология",ab_v3:"Инноватсия",ab_v4:"Ҳамкорӣ",ab_k:"Асосгузор",ab_t:"Валиев Икромиддин",ab_s:"Асосгузор ва роҳбари IKROM CARGO",ab_go:"Дидан",ps_wh:"Анбори ман",wh_get:"Гирифтани бор",wh_note:"Бори шумо ба анбори интихобкардаатон меояд. Ҳангоми расидан хабар мефиристем.",wh_saved:"Анбор иваз шуд: {w}",ct_t:"Тамос бо мо",ct_s:"Занг занед ё дар WhatsApp нависед",ct_call:"Занг задан",order_wa:"Фиристодан дар WhatsApp",order_need:"Аввал нависед, ки чӣ лозим аст",st_all:"Ҳама",st_act:"Дар роҳ",st_wh:"Дар анбор",ps_1:"Хизматрасонӣ",ps_2:"Алоқа",ps_3:"Танзимот",pr_calc:"Нархи борро аз рӯи вазн ва ҳаҷм ҳисоб кунед",pr_order:"Мо барои шумо аз Чин мехарем",pr_wh:"Душанбе · Норак",pr_info:"Нарх, мӯҳлат, ашёҳои манъшуда",pr_nt:"Ҳолати борҳо ва паёмҳо",pr_chat:"Ба мо нависед, ҷавоб медиҳем",pr_bot:"Дар Telegram",pr_call:"Занг задан",pr_lang:"Забон",pr_lang_s:"Забони барнома",pr_nt_n:"",nt_t:"Хабарҳо",nt_none:"Ҳанӯз хабар нест",nt_china:"Бори {c} ба Анбори Чин қабул шуд",nt_transit:"Бори {c} аз Чин ба роҳ баромад",nt_arr_wh:"Бори {c} ба Анбори {w} расид. Метавонед гиред ё дастафка фармоед",nt_arr:"Бори {c} ба Анбори Тоҷикистон расид",nt_done:"Бори {c} супорида шуд",nt_new:"Хабари нав",nt_chat:"Паёми нав аз IKROM CARGO дар «Чат»",nt_more:"{n} хабари нав",nt_close:"Пӯшидан",tagline:"Расонидани бор аз Чин ба Тоҷикистон",your_code:"Рамзи шумо",today:"Имрӯз",yday:"Дирӯз",more_n:"Бештар нишон деҳ ({n})",pc_search:"Ҷустуҷӯ аз рӯи трекод…",tl1:"Чин",tl2:"Роҳ",tl3:"Анбор",tl4:"Дода шуд",dl_btn:"Дархости дастафка",dl_sub:"Бор ба хонаатон мерасонем",dl_none:"Ҳоло дархости дастафка нест. Дар «Анбори Тоҷикистон» тугмаи «Дархости дастафка»-ро пахш кунед.",dl_wait:"Дархост фиристода шуд. Интизори тасдиқ",dl_ok:"Дархост қабул шуд. Курер бор меорад",dl_cr:"Курер",dl_call:"Занг задан",tot_t:"Ҷамъи борҳо дар анбор",tot_np:"Барои {n} бор нарх ҳанӯз гузошта нашудааст",dl_all:"Дастафка барои ҳамаи борҳо",dl_hint:"Омада наметавонед? Бор ба хонаатон мерасонем. Дархост диҳед.",dl_t:"Дастафка",dl_addr:"Суроға (шаҳр, кӯча, хона)",dl_phone:"Телефон барои тамос",dl_send:"Фиристодан",dl_cancel:"Бекор",dl_sent:"Дархост фиристода шуд. Мо бо шумо тамос мегирем.",dl_done:"Дархост фиристода шуд",dl_bad:"Суроғаро пурра нависед.",pf_taken:"Ин рақам ба муштарии дигар тааллуқ дорад.",china:"Чин",tj:"Тоҷикистон",code_hint:"Рамзи шумо (IK0001) баъд аз сабти ном дар боти Telegram дода мешавад.",mycode_ph:"IK0001",save:"Захира",copy:"Нусха",start:"Оғоз кардан",pc_wh:"Анбори Тоҷикистон",pc_sub1:"Борҳо дар анбори мо дар Чин",pc_sub2:"Борҳо ба сӯи Тоҷикистон дар роҳанд",pc_sub3:"Расид ва барои гирифтан омода аст",pc_sub4:"Бор омода аст, биёед ва гиред",pc_sub5:"Супорида шуд. Танҳо 12 соат мемонад, баъд худкор нест мешавад.",pc_none:"Дар ин бахш ҳоло бор нест.",reg_t:"Сабти ном",reg_p:"Якчанд савол, то ба шумо рамзи шахсӣ диҳем.",name_l:"Ном ва насаб",name_ph:"Масалан: Ҷамшед Раҳимов",phone_l:"Рақами телефон",phone_ph:"90 123 45 67",wh_pick:"Кадом анбор барои шумо қулай аст?",reg_btn:"Сабти ном",e_name:"Номро нависед (камаш 2 ҳарф).",e_phone:"Рақами телефонро дуруст нависед.",ok_t:"Хуш омадед,",ok_code:"Рамзи шумо",ok_hint:"Ин рамз ба суроғаи шумо дар Чин гузошта мешавад. Онро нигоҳ доред.",go_app:"Ба барнома даромадан",bad_cust:"Рамз ё телефон мувофиқат намекунад.",cust_t:"Муштариён",cust_search:"Ном, телефон ё рамз",cust_total:"Ҳамагӣ: {n}",sp_fc:"Чин",sp_tc:"Тоҷикистон",sp_l1:"Нарх",sp_l2:"Мӯҳлат",sp_l3:"Анбор",sp_wh:"Анбор: Душанбе · Норак",sp_f1:"Пайгирии бор",sp_f2:"Чат бо анбор",sp_f3:"Гирифтан бо QR",upd_t:"Навсозии нав",upd_d:"Версияи нави барнома омад. Барои идомаи кор онро навсозӣ кунед.",upd_b:"Навсозӣ",upd_busy:"Навсозӣ…",upd_l:"Баъдтар",sp_from:"Иву",sp_to:"Душанбе",saved:"Захира шуд",copied:"Нусха шуд",need_code:"Аввал рамзи худро (IK0001) захира кунед.",code_none:"Рамзро ворид кунед",
+ tg:{ ig_app:"Кушодан дар барномаи Instagram",ig_cp:"Нусха",ig_ld:"Боргирӣ…",ig_n:"Агар саҳифа кушода нашавад, «Нусха»-ро пахш кунед ва пайвандро дар браузер гузоред.",ig_ok:"Пайванд нусха шуд",soon:"Ба зудӣ",up_q:"Ин QR-ро ба корманди анбор скан кунонед",up_b:"Омадед гирифтани бор?",up_s:"Ба корманди анбор нишон диҳед",up_t:"Рухсатнома барои гирифтани бор",up_n:"Ном",up_c:"Рамзи муштарӣ",up_w:"Анбор",up_l:"Борҳои омода",up_h:"Ин саҳифаро ба корманди анбор нишон диҳед. Пас аз супоридан борҳо худкор аз барнома нест мешаванд.",up_x:"Пӯшидан",left_h:"боқӣ {h} соат",left_s:"камтар аз 1 соат",bn_h:"Пеш аз фармоиш инро бинед",bn_hs:"Рӯйхати чизҳое, ки ба Тоҷикистон оварда намешаванд ё маҳдуданд",bn_q:"Ҷустуҷӯ: масалан атр, батарея…",bn_red:"Қатъиян манъ",bn_red_s:"Инҳоро ба мо нафиристед ва фармоиш надиҳед",bn_am:"Танҳо бо шарт",bn_am_s:"Пеш аз харид аз мо пурсед",bn_none:"Дар рӯйхат нест. Агар шубҳа дошта бошед, аз мо пурсед.",bn_ask:"Шубҳа доред?",bn_ask_s:"Пеш аз харид аз мо пурсед, то бор дар гумрук боз намонад.",bn_chat:"Чат бо мо",bn_ct:"Тамос",bn_open:"Рӯйхати пурра",ab_row:"Муассис",ab_p1:"Соҳибкор, муассис ва роҳбари ширкати логистикии IKROM CARGO, инчунин созандаи чандин барнома ва системаҳои рақамӣ.",ab_p2:"Дар соҳаи логистика ва технология фаъолият намуда, ба сохтани системаҳо ва барномаҳои муосир машғул аст.",ab_p3:"Яке аз лоиҳаҳои ӯ барномаи системавии IKROM CARGO мебошад.",ab_v1:"Логистика",ab_v2:"Технология",ab_v3:"Инноватсия",ab_v4:"Ҳамкорӣ",ab_k:"Асосгузор",ab_t:"Валиев Икромиддин",ab_s:"Асосгузор ва роҳбари IKROM CARGO",ab_go:"Дидан",ps_wh:"Анбори ман",wh_get:"Гирифтани бор",wh_note:"Бори шумо ба анбори интихобкардаатон меояд. Ҳангоми расидан хабар мефиристем.",wh_saved:"Анбор иваз шуд: {w}",ct_t:"Тамос бо мо",ct_s:"Занг занед ё дар WhatsApp нависед",ct_call:"Занг задан",order_wa:"Фиристодан дар WhatsApp",order_need:"Аввал нависед, ки чӣ лозим аст",st_all:"Ҳама",st_act:"Дар роҳ",st_wh:"Дар анбор",ps_1:"Хизматрасонӣ",ps_2:"Алоқа",ps_3:"Танзимот",pr_calc:"Нархи борро аз рӯи вазн ва ҳаҷм ҳисоб кунед",pr_order:"Мо барои шумо аз Чин мехарем",pr_wh:"Душанбе · Норак",pr_info:"Нарх, мӯҳлат, ашёҳои манъшуда",pr_nt:"Ҳолати борҳо ва паёмҳо",pr_chat:"Ба мо нависед, ҷавоб медиҳем",pr_bot:"Дар Telegram",pr_call:"Занг задан",pr_lang:"Забон",pr_lang_s:"Забони барнома",pr_nt_n:"",nt_t:"Хабарҳо",nt_none:"Ҳанӯз хабар нест",nt_china:"Бори {c} ба Анбори Чин қабул шуд",nt_transit:"Бори {c} аз Чин ба роҳ баромад",nt_arr_wh:"Бори {c} ба Анбори {w} расид. Метавонед гиред ё дастафка фармоед",nt_arr:"Бори {c} ба Анбори Тоҷикистон расид",nt_done:"Бори {c} супорида шуд",nt_new:"Хабари нав",nt_chat:"Паёми нав аз IKROM CARGO дар «Чат»",nt_more:"{n} хабари нав",nt_close:"Пӯшидан",tagline:"Расонидани бор аз Чин ба Тоҷикистон",your_code:"Рамзи шумо",today:"Имрӯз",yday:"Дирӯз",more_n:"Бештар нишон деҳ ({n})",pc_search:"Ҷустуҷӯ аз рӯи трекод…",tl1:"Чин",tl2:"Роҳ",tl3:"Анбор",tl4:"Дода шуд",dl_btn:"Дархости дастафка",dl_sub:"Бор ба хонаатон мерасонем",dl_none:"Ҳоло дархости дастафка нест. Дар «Анбори Тоҷикистон» тугмаи «Дархости дастафка»-ро пахш кунед.",dl_wait:"Дархост фиристода шуд. Интизори тасдиқ",dl_ok:"Дархост қабул шуд. Курер бор меорад",dl_cr:"Курер",dl_call:"Занг задан",tot_t:"Ҷамъи борҳо дар анбор",tot_np:"Барои {n} бор нарх ҳанӯз гузошта нашудааст",dl_all:"Дастафка барои ҳамаи борҳо",dl_hint:"Омада наметавонед? Бор ба хонаатон мерасонем. Дархост диҳед.",dl_t:"Дастафка",dl_addr:"Суроға (шаҳр, кӯча, хона)",dl_phone:"Телефон барои тамос",dl_send:"Фиристодан",dl_cancel:"Бекор",dl_sent:"Дархост фиристода шуд. Мо бо шумо тамос мегирем.",dl_done:"Дархост фиристода шуд",dl_bad:"Суроғаро пурра нависед.",pf_taken:"Ин рақам ба муштарии дигар тааллуқ дорад.",china:"Чин",tj:"Тоҷикистон",code_hint:"Рамзи шумо (IK0001) баъд аз сабти ном дар боти Telegram дода мешавад.",mycode_ph:"IK0001",save:"Захира",copy:"Нусха",start:"Оғоз кардан",pc_wh:"Анбори Тоҷикистон",pc_sub1:"Борҳо дар анбори мо дар Чин",pc_sub2:"Борҳо ба сӯи Тоҷикистон дар роҳанд",pc_sub3:"Расид ва барои гирифтан омода аст",pc_sub4:"Бор омода аст, биёед ва гиред",pc_sub5:"Супорида шуд. Танҳо 12 соат мемонад, баъд худкор нест мешавад.",pc_none:"Дар ин бахш ҳоло бор нест.",reg_t:"Сабти ном",reg_p:"Якчанд савол, то ба шумо рамзи шахсӣ диҳем.",name_l:"Ном ва насаб",name_ph:"Масалан: Ҷамшед Раҳимов",phone_l:"Рақами телефон",phone_ph:"90 123 45 67",wh_pick:"Кадом анбор барои шумо қулай аст?",reg_btn:"Сабти ном",e_name:"Номро нависед (камаш 2 ҳарф).",e_phone:"Рақами телефонро дуруст нависед.",ok_t:"Хуш омадед,",ok_code:"Рамзи шумо",ok_hint:"Ин рамз ба суроғаи шумо дар Чин гузошта мешавад. Онро нигоҳ доред.",go_app:"Ба барнома даромадан",bad_cust:"Рамз ё телефон мувофиқат намекунад.",cust_t:"Муштариён",cust_search:"Ном, телефон ё рамз",cust_total:"Ҳамагӣ: {n}",sp_fc:"Чин",sp_tc:"Тоҷикистон",sp_l1:"Нарх",sp_l2:"Мӯҳлат",sp_l3:"Анбор",sp_wh:"Анбор: Душанбе · Норак",sp_f1:"Пайгирии бор",sp_f2:"Чат бо анбор",sp_f3:"Гирифтан бо QR",upd_t:"Навсозии нав",upd_d:"Версияи нави барнома омад. Барои идомаи кор онро навсозӣ кунед.",upd_b:"Навсозӣ",upd_busy:"Навсозӣ…",upd_l:"Баъдтар",cancel_l:"Бекор кардан",cpin_l:"PIN (4–6 рақам)",pin2_l:"PIN-ро такрор кунед",pin_hint:"PIN-ро дар ёд нигоҳ доред. Бо он дар телефони нав ворид мешавед. Ба касе нагӯед.",have_acc:"Ҳисоб доред? Ворид шавед",no_acc:"Ҳисоб надоред? Сабти ном",log_t:"Ворид шудан",log_p:"Рақами телефон ва PIN-и худро нависед.",e_pin:"PIN бояд аз 4 то 6 рақам бошад.",e_pin2:"PIN-ҳо мувофиқ нестанд.",e_exists:"Ин рақам аллакай сабт шудааст. Бо PIN ворид шавед.",e_login:"Рақам ё PIN нодуруст аст.",left:"{n} кӯшиш монд",e_locked:"Кӯшишҳо зиёд шуданд. {m} дақиқа интизор шавед.",e_nopin:"Барои ин ҳисоб PIN нест. Ба IKROM CARGO занг занед ё нависед.",e_expired:"Лутфан бо PIN аз нав ворид шавед.",np_t:"PIN-и ҳимоягар созед",np_p:"Барои ҳимояи ҳисоби шумо PIN лозим аст. Онро дар телефони нав низ истифода мебаред.",e_claim:"Ҳисоб тасдиқ нашуд. Бо рақам ва PIN ворид шавед ё ба мо занг занед.",pin_change:"Тағйири PIN",pin_old:"PIN-и кунунӣ",pin_new:"PIN-и нав",pin_changed:"PIN иваз шуд",e_old:"PIN-и кунунӣ нодуруст аст.",sp_from:"Иву",sp_to:"Душанбе",saved:"Захира шуд",copied:"Нусха шуд",need_code:"Аввал рамзи худро (IK0001) захира кунед.",code_none:"Рамзро ворид кунед",
   t_wh:"Анборҳо",t_price:"Нарх",t_time:"Мӯҳлат",mk_t:"Маркетплейсро кушоед",ad_t:"Суроғаи ман дар Чин",how:"Чӣ тавр кор мекунад",
   recv:"Гиранда",phone:"Телефон",region:"Минтақа",addr:"Суроғаи анбор",copy_all:"Нусхабардории суроға",not_added:"Суроғаи ин шаҳр ҳоло илова нашудааст.",
   n_home:"Асосӣ",n_parcels:"Борҳо",n_track:"Пайгирӣ",n_calc:"Нарх",n_more:"Профил",n_chat:"Чат",chat_t:"Чат бо мо",chat_ph:"Паёми худро нависед…",chat_hi:"Савол дошта бошед, нависед. Мо дар ин ҷо ҷавоб медиҳем.",chat_need:"Барои чат аввал ном нависед.",chat_none:"Паём нест",chat_you:"Шумо",chat_team:"IKROM CARGO",chat_many:"Паёмҳо хеле зиёданд, каме баъд кӯшиш кунед.",
@@ -877,7 +911,7 @@ const T = {
   prices_t:"Нархнома",terms_t:"Мӯҳлат",hours_t:"Соатҳои корӣ",banned_t:"Маҳсулоти манъшуда",banned_n:"Рӯйхати ниҳоӣ аз талаботи гумрук вобаста аст. Агар шубҳа дошта бошед, аз оператор пурсед.",
   price_txt:"# Нархҳои расонидан\n## Борҳои хурд (маркетплейс):\n- Душанбе — {kg} сомонӣ / 1 кг\n- Норак — {kg} сомонӣ / 1 кг\nКӯб (м³): {m3}$\n## Борҳои калон ва оптом:\nНархнома вобаста ба намуди бор тағйир меёбад. Барои гирифтани нархи дақиқ, тавассути WhatsApp ба мо муроҷиат намоед.\n* IKROM CARGO — Бори шумо, масъулияти мо.",
   adm_t:"Панели админ",no_cfg:"Supabase танзим нашудааст (CONFIG.supa).",pin_l:"Рамзи админ (PIN)",login:"Ворид шудан",logout:"Баромадан",codes_l:"Трекодҳо (ҳар кадом дар сатри алоҳида)",st_l:"Ҳолат",wh_l:"Анбор (барои «Расид» / «Омода»)",cust_l:"Рамзи муштарӣ (ихтиёрӣ)",note_l:"Эзоҳ (ихтиёрӣ)",save_adm:"Захира кардан",saved_n:"Захира шуд: {n}",bad_pin:"PIN нодуруст",search_ph:"Ҷустуҷӯ: трекод ё рамз",del_conf:"Нест кунам?",no_items:"Ҳеҷ чиз нест"},
- ru:{ ig_app:"Открыть в приложении Instagram",ig_cp:"Копировать",ig_ld:"Загрузка…",ig_n:"Если страница не открылась, нажмите «Копировать» и вставьте ссылку в браузере.",ig_ok:"Ссылка скопирована",soon:"Скоро",up_q:"Дайте сотруднику склада отсканировать этот QR",up_b:"Пришли за грузом?",up_s:"Покажите сотруднику склада",up_t:"Пропуск для получения груза",up_n:"Имя",up_c:"Код клиента",up_w:"Склад",up_l:"Готовые грузы",up_h:"Покажите этот экран сотруднику склада. После выдачи грузы автоматически удаляются из приложения.",up_x:"Закрыть",left_h:"осталось {h} ч",left_s:"меньше 1 часа",bn_h:"Посмотрите перед заказом",bn_hs:"Что нельзя ввозить в Таджикистан или можно с ограничениями",bn_q:"Поиск: например, парфюм, батарея…",bn_red:"Строго запрещено",bn_red_s:"Не присылайте это нам и не заказывайте",bn_am:"Только с условиями",bn_am_s:"Перед покупкой уточните у нас",bn_none:"Нет в списке. Если сомневаетесь, спросите у нас.",bn_ask:"Сомневаетесь?",bn_ask_s:"Спросите нас до покупки, чтобы груз не задержали на таможне.",bn_chat:"Чат с нами",bn_ct:"Контакты",bn_open:"Полный список",ab_row:"Основатель",ab_p1:"Предприниматель, основатель и руководитель логистической компании IKROM CARGO, а также создатель ряда приложений и цифровых систем.",ab_p2:"Работает в сфере логистики и технологий, занимается созданием современных систем и приложений.",ab_p3:"Одним из его проектов является системное приложение IKROM CARGO.",ab_v1:"Логистика",ab_v2:"Технологии",ab_v3:"Инновации",ab_v4:"Партнёрство",ab_k:"Основатель",ab_t:"Валиев Икромиддин",ab_s:"Основатель и руководитель IKROM CARGO",ab_go:"Открыть",ps_wh:"Мой склад",wh_get:"Получение груза",wh_note:"Ваши грузы приходят на выбранный склад. Мы пришлём уведомление о прибытии.",wh_saved:"Склад изменён: {w}",ct_t:"Связаться с нами",ct_s:"Позвоните или напишите в WhatsApp",ct_call:"Позвонить",order_wa:"Отправить в WhatsApp",order_need:"Сначала напишите, что нужно",st_all:"Все",st_act:"В пути",st_wh:"На складе",ps_1:"Сервисы",ps_2:"Связь",ps_3:"Настройки",pr_calc:"Рассчитайте стоимость по весу и объёму",pr_order:"Мы закупим для вас в Китае",pr_wh:"Душанбе · Норак",pr_info:"Цены, сроки, запрещённые товары",pr_nt:"Статусы грузов и сообщения",pr_chat:"Напишите нам, мы ответим",pr_bot:"В Telegram",pr_call:"Позвонить",pr_lang:"Язык",pr_lang_s:"Язык приложения",pr_nt_n:"",nt_t:"Уведомления",nt_none:"Пока нет уведомлений",nt_china:"Посылка {c} принята на складе в Китае",nt_transit:"Посылка {c} отправлена из Китая",nt_arr_wh:"Посылка {c} прибыла на склад {w}. Можно забрать или заказать доставку",nt_arr:"Посылка {c} прибыла на склад в Таджикистане",nt_done:"Посылка {c} выдана",nt_new:"Новое уведомление",nt_chat:"Новое сообщение от IKROM CARGO в «Чате»",nt_more:"Новых уведомлений: {n}",nt_close:"Закрыть",tagline:"Доставка грузов из Китая в Таджикистан",your_code:"Ваш код",today:"Сегодня",yday:"Вчера",more_n:"Показать ещё ({n})",pc_search:"Поиск по трек-коду…",tl1:"Китай",tl2:"В пути",tl3:"Склад",tl4:"Выдан",dl_btn:"Заявка на доставку",dl_sub:"Привезём груз к вам домой",dl_none:"Заявок на доставку пока нет. В разделе «Склад в Таджикистане» нажмите «Заявка на доставку».",dl_wait:"Заявка отправлена. Ожидает подтверждения",dl_ok:"Заявка принята. Курьер привезёт груз",dl_cr:"Курьер",dl_call:"Позвонить",tot_t:"Итого грузов на складе",tot_np:"Для {n} гр. цена ещё не указана",dl_all:"Доставка всех грузов",dl_hint:"Не можете приехать? Доставим груз домой. Оставьте заявку.",dl_t:"Доставка",dl_addr:"Адрес (город, улица, дом)",dl_phone:"Телефон для связи",dl_send:"Отправить",dl_cancel:"Отмена",dl_sent:"Заявка отправлена. Мы свяжемся с вами.",dl_done:"Заявка отправлена",dl_bad:"Укажите адрес полностью.",pf_taken:"Этот номер уже принадлежит другому клиенту.",china:"Китай",tj:"Таджикистан",code_hint:"Ваш код (IK0001) выдаётся после регистрации в Telegram-боте.",mycode_ph:"IK0001",save:"Сохранить",copy:"Копировать",start:"Начать",pc_wh:"Склад в Таджикистане",pc_sub1:"Грузы на нашем складе в Китае",pc_sub2:"Грузы в пути в Таджикистан",pc_sub3:"Прибыл и готов к выдаче",pc_sub4:"Готовы к выдаче, приезжайте",pc_sub5:"Выдано. Остаётся только 12 часов, затем удаляется автоматически.",pc_none:"В этом разделе пока нет грузов.",reg_t:"Регистрация",reg_p:"Несколько вопросов, чтобы выдать вам личный код.",name_l:"Имя и фамилия",name_ph:"Например: Джамшед Рахимов",phone_l:"Номер телефона",phone_ph:"90 123 45 67",wh_pick:"Какой склад вам удобен?",reg_btn:"Зарегистрироваться",e_name:"Введите имя (минимум 2 буквы).",e_phone:"Введите номер телефона правильно.",ok_t:"Добро пожаловать,",ok_code:"Ваш код",ok_hint:"Этот код указывается в вашем адресе в Китае. Сохраните его.",go_app:"Войти в приложение",bad_cust:"Код и телефон не совпадают.",cust_t:"Клиенты",cust_search:"Имя, телефон или код",cust_total:"Всего: {n}",sp_fc:"Китай",sp_tc:"Таджикистан",sp_l1:"Цена",sp_l2:"Срок",sp_l3:"Склад",sp_wh:"Склад: Душанбе · Норак",sp_f1:"Отслеживание",sp_f2:"Чат со складом",sp_f3:"Выдача по QR",upd_t:"Доступно обновление",upd_d:"Вышла новая версия приложения. Обновите её, чтобы продолжить работу.",upd_b:"Обновить",upd_busy:"Обновление…",upd_l:"Позже",sp_from:"Иу",sp_to:"Душанбе",saved:"Сохранено",copied:"Скопировано",need_code:"Сначала сохраните свой код (IK0001).",code_none:"Введите код",
+ ru:{ ig_app:"Открыть в приложении Instagram",ig_cp:"Копировать",ig_ld:"Загрузка…",ig_n:"Если страница не открылась, нажмите «Копировать» и вставьте ссылку в браузере.",ig_ok:"Ссылка скопирована",soon:"Скоро",up_q:"Дайте сотруднику склада отсканировать этот QR",up_b:"Пришли за грузом?",up_s:"Покажите сотруднику склада",up_t:"Пропуск для получения груза",up_n:"Имя",up_c:"Код клиента",up_w:"Склад",up_l:"Готовые грузы",up_h:"Покажите этот экран сотруднику склада. После выдачи грузы автоматически удаляются из приложения.",up_x:"Закрыть",left_h:"осталось {h} ч",left_s:"меньше 1 часа",bn_h:"Посмотрите перед заказом",bn_hs:"Что нельзя ввозить в Таджикистан или можно с ограничениями",bn_q:"Поиск: например, парфюм, батарея…",bn_red:"Строго запрещено",bn_red_s:"Не присылайте это нам и не заказывайте",bn_am:"Только с условиями",bn_am_s:"Перед покупкой уточните у нас",bn_none:"Нет в списке. Если сомневаетесь, спросите у нас.",bn_ask:"Сомневаетесь?",bn_ask_s:"Спросите нас до покупки, чтобы груз не задержали на таможне.",bn_chat:"Чат с нами",bn_ct:"Контакты",bn_open:"Полный список",ab_row:"Основатель",ab_p1:"Предприниматель, основатель и руководитель логистической компании IKROM CARGO, а также создатель ряда приложений и цифровых систем.",ab_p2:"Работает в сфере логистики и технологий, занимается созданием современных систем и приложений.",ab_p3:"Одним из его проектов является системное приложение IKROM CARGO.",ab_v1:"Логистика",ab_v2:"Технологии",ab_v3:"Инновации",ab_v4:"Партнёрство",ab_k:"Основатель",ab_t:"Валиев Икромиддин",ab_s:"Основатель и руководитель IKROM CARGO",ab_go:"Открыть",ps_wh:"Мой склад",wh_get:"Получение груза",wh_note:"Ваши грузы приходят на выбранный склад. Мы пришлём уведомление о прибытии.",wh_saved:"Склад изменён: {w}",ct_t:"Связаться с нами",ct_s:"Позвоните или напишите в WhatsApp",ct_call:"Позвонить",order_wa:"Отправить в WhatsApp",order_need:"Сначала напишите, что нужно",st_all:"Все",st_act:"В пути",st_wh:"На складе",ps_1:"Сервисы",ps_2:"Связь",ps_3:"Настройки",pr_calc:"Рассчитайте стоимость по весу и объёму",pr_order:"Мы закупим для вас в Китае",pr_wh:"Душанбе · Норак",pr_info:"Цены, сроки, запрещённые товары",pr_nt:"Статусы грузов и сообщения",pr_chat:"Напишите нам, мы ответим",pr_bot:"В Telegram",pr_call:"Позвонить",pr_lang:"Язык",pr_lang_s:"Язык приложения",pr_nt_n:"",nt_t:"Уведомления",nt_none:"Пока нет уведомлений",nt_china:"Посылка {c} принята на складе в Китае",nt_transit:"Посылка {c} отправлена из Китая",nt_arr_wh:"Посылка {c} прибыла на склад {w}. Можно забрать или заказать доставку",nt_arr:"Посылка {c} прибыла на склад в Таджикистане",nt_done:"Посылка {c} выдана",nt_new:"Новое уведомление",nt_chat:"Новое сообщение от IKROM CARGO в «Чате»",nt_more:"Новых уведомлений: {n}",nt_close:"Закрыть",tagline:"Доставка грузов из Китая в Таджикистан",your_code:"Ваш код",today:"Сегодня",yday:"Вчера",more_n:"Показать ещё ({n})",pc_search:"Поиск по трек-коду…",tl1:"Китай",tl2:"В пути",tl3:"Склад",tl4:"Выдан",dl_btn:"Заявка на доставку",dl_sub:"Привезём груз к вам домой",dl_none:"Заявок на доставку пока нет. В разделе «Склад в Таджикистане» нажмите «Заявка на доставку».",dl_wait:"Заявка отправлена. Ожидает подтверждения",dl_ok:"Заявка принята. Курьер привезёт груз",dl_cr:"Курьер",dl_call:"Позвонить",tot_t:"Итого грузов на складе",tot_np:"Для {n} гр. цена ещё не указана",dl_all:"Доставка всех грузов",dl_hint:"Не можете приехать? Доставим груз домой. Оставьте заявку.",dl_t:"Доставка",dl_addr:"Адрес (город, улица, дом)",dl_phone:"Телефон для связи",dl_send:"Отправить",dl_cancel:"Отмена",dl_sent:"Заявка отправлена. Мы свяжемся с вами.",dl_done:"Заявка отправлена",dl_bad:"Укажите адрес полностью.",pf_taken:"Этот номер уже принадлежит другому клиенту.",china:"Китай",tj:"Таджикистан",code_hint:"Ваш код (IK0001) выдаётся после регистрации в Telegram-боте.",mycode_ph:"IK0001",save:"Сохранить",copy:"Копировать",start:"Начать",pc_wh:"Склад в Таджикистане",pc_sub1:"Грузы на нашем складе в Китае",pc_sub2:"Грузы в пути в Таджикистан",pc_sub3:"Прибыл и готов к выдаче",pc_sub4:"Готовы к выдаче, приезжайте",pc_sub5:"Выдано. Остаётся только 12 часов, затем удаляется автоматически.",pc_none:"В этом разделе пока нет грузов.",reg_t:"Регистрация",reg_p:"Несколько вопросов, чтобы выдать вам личный код.",name_l:"Имя и фамилия",name_ph:"Например: Джамшед Рахимов",phone_l:"Номер телефона",phone_ph:"90 123 45 67",wh_pick:"Какой склад вам удобен?",reg_btn:"Зарегистрироваться",e_name:"Введите имя (минимум 2 буквы).",e_phone:"Введите номер телефона правильно.",ok_t:"Добро пожаловать,",ok_code:"Ваш код",ok_hint:"Этот код указывается в вашем адресе в Китае. Сохраните его.",go_app:"Войти в приложение",bad_cust:"Код и телефон не совпадают.",cust_t:"Клиенты",cust_search:"Имя, телефон или код",cust_total:"Всего: {n}",sp_fc:"Китай",sp_tc:"Таджикистан",sp_l1:"Цена",sp_l2:"Срок",sp_l3:"Склад",sp_wh:"Склад: Душанбе · Норак",sp_f1:"Отслеживание",sp_f2:"Чат со складом",sp_f3:"Выдача по QR",upd_t:"Доступно обновление",upd_d:"Вышла новая версия приложения. Обновите её, чтобы продолжить работу.",upd_b:"Обновить",upd_busy:"Обновление…",upd_l:"Позже",cancel_l:"Отмена",cpin_l:"PIN-код (4–6 цифр)",pin2_l:"Повторите PIN",pin_hint:"Запомните PIN. С ним вы войдёте на новом телефоне. Никому не сообщайте.",have_acc:"Уже есть аккаунт? Войти",no_acc:"Нет аккаунта? Регистрация",log_t:"Вход",log_p:"Введите номер телефона и свой PIN.",e_pin:"PIN — от 4 до 6 цифр.",e_pin2:"PIN-коды не совпадают.",e_exists:"Этот номер уже зарегистрирован. Войдите с PIN.",e_login:"Неверный номер или PIN.",left:"осталось попыток: {n}",e_locked:"Слишком много попыток. Подождите {m} мин.",e_nopin:"Для этого аккаунта нет PIN. Позвоните или напишите IKROM CARGO.",e_expired:"Войдите заново с PIN.",np_t:"Создайте защитный PIN",np_p:"Для защиты аккаунта нужен PIN. Он понадобится и на новом телефоне.",e_claim:"Не удалось подтвердить аккаунт. Войдите по номеру и PIN или позвоните нам.",pin_change:"Сменить PIN",pin_old:"Текущий PIN",pin_new:"Новый PIN",pin_changed:"PIN изменён",e_old:"Текущий PIN неверен.",sp_from:"Иу",sp_to:"Душанбе",saved:"Сохранено",copied:"Скопировано",need_code:"Сначала сохраните свой код (IK0001).",code_none:"Введите код",
   t_wh:"Склады",t_price:"Цена",t_time:"Срок",mk_t:"Откройте маркетплейс",ad_t:"Мой адрес в Китае",how:"Как это работает",
   recv:"Получатель",phone:"Телефон",region:"Регион",addr:"Адрес склада",copy_all:"Скопировать адрес",not_added:"Адрес для этого города пока не добавлен.",
   n_home:"Главная",n_parcels:"Грузы",n_track:"Трекинг",n_calc:"Цена",n_more:"Профиль",n_chat:"Чат",chat_t:"Чат с нами",chat_ph:"Напишите сообщение…",chat_hi:"Есть вопрос — напишите. Мы ответим прямо здесь.",chat_need:"Сначала зарегистрируйтесь.",chat_none:"Сообщений нет",chat_you:"Вы",chat_team:"IKROM CARGO",chat_many:"Слишком много сообщений, попробуйте позже.",
@@ -935,6 +969,7 @@ const t = (k,v={}) => (T[lang][k]??k).replace(/\{(\w+)\}/g,(m,x)=>v[x]??m);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const getCode = () => (store.get("code")||"").trim().toUpperCase();
+const authv = () => (store.get("tok")||"").trim() || (store.get("phone")||"");
 const fill = s => String(s||"").replace(/\{code\}/g, getCode());
 function socRows(){
   const ig=`<a class="prw ctr" data-ig="1" href="${CONFIG.igWeb}"><span class="pi">${ic3("ig3")}</span><div><b>Instagram</b><small>@ikrom.cargo</small></div><span class="ar">›</span></a>`;
@@ -1016,7 +1051,7 @@ const VIS = ["china","transit","arrived","done"], LK = ["s1","s2","s3","s5"], SU
 const norm = x => x==="ready" ? "arrived" : x;
 const RPC_ALLOWLIST = new Set([
   "chat_list","chat_send","chat_send_media","pass_new","chat_unread","delivery_request","my_parcels",
-  "notif_list","notif_read","register_customer","save_push_token",
+  "notif_list","notif_read","register_customer","save_push_token","cust_register","cust_login","cust_set_pin_legacy","cust_change_pin",
   "set_warehouse","track_parcel","update_profile"
 ]);
 async function rpc(fn,args){
@@ -2388,7 +2423,7 @@ async function passLoad(reset){
   const q=$("#upQ"), c=$("#upC");
   q.innerHTML = `<div class="up-ld">${upTx("Интизор шавед…","Подождите…")}</div>`; c.textContent = "";
   try{
-    const a = {p_code:getCode(),p_phone:store.get("phone")||""}; if(reset) a.p_reset = true;
+    const a = {p_code:getCode(),p_phone:authv()}; if(reset) a.p_reset = true;
     const d = await rpc("pass_new",a);
     const tok = String(d&&d.token||"");
     if(!/^\d{8}$/.test(tok)) throw new Error("bad");
@@ -2511,10 +2546,10 @@ async function loadParcels(){
   }
   box.innerHTML = `<div class="card">${t("loading")}</div>`;
   try{
-    const d = await rpc("my_parcels",{p_code:c,p_phone:ph});
+    const d = await rpc("my_parcels",{p_code:c,p_phone:authv()});
     pcData = d; pcView = null; renderPc(); renderProfile(); pushInit();
   }catch(e){
-    if(/customer/i.test(e.message)){ store.set("phone",""); box.innerHTML = `<div class="card">${t("bad_cust")}</div>`; setTimeout(loadParcels,1600); }
+    if(/customer/i.test(e.message)){ if(store.get("tok")){ authLost(); return; } store.set("phone",""); box.innerHTML = `<div class="card">${t("bad_cust")}</div>`; setTimeout(loadParcels,1600); }
     else box.innerHTML = `<div class="card">${t("err",{e:esc(e.message)})}</div>`;
   }
 }
@@ -2585,7 +2620,7 @@ $("#dlvSend").onclick = async () => {
   const addr=$("#dlvAddr").value.trim(); if(addr.length<5){ toast(t("dl_bad")); $("#dlvAddr").focus(); return; }
   const btn=$("#dlvSend"); btn.disabled=true;
   try{
-    await rpc("delivery_request",{p_code:getCode(),p_phone:store.get("phone")||"",p_parcels:_dlvCodes,p_address:addr,p_contact:$("#dlvPhone").value.trim()});
+    await rpc("delivery_request",{p_code:getCode(),p_phone:authv(),p_parcels:_dlvCodes,p_address:addr,p_contact:$("#dlvPhone").value.trim()});
     const o=dlvGet(); _dlvCodes.forEach(c=>o[c]=Date.now()); dlvSet(o);
     try{localStorage.setItem("dlvAddr",addr)}catch(e){}
     $("#dlv").classList.remove("on"); toast(t("dl_sent")); renderPc(); try{loadParcels()}catch(e){}
@@ -2602,7 +2637,7 @@ async function chatLoad(force){
   if(!CONFIG.supa.url||!c||!ph){ bar.style.display="none"; box.innerHTML=`<div class="card"><p style="margin-top:0">${t("chat_need")}</p></div>`; return; }
   bar.style.display="";
   try{
-    const d = await rpc("chat_list",{p_code:c,p_phone:ph});
+    const d = await rpc("chat_list",{p_code:c,p_phone:authv()});
     const sig = d.length+":"+(d.length?d[d.length-1].id:0);
     if(!force && sig===_chSig) { chBadge(0); return; }
     const nearEnd = force || (window.innerHeight+window.scrollY > document.body.scrollHeight-160);
@@ -2610,7 +2645,7 @@ async function chatLoad(force){
     box.innerHTML = `<div class="bub them">${t("chat_hi")}<small>${t("chat_team")}</small></div>` + bubs(d,"c");
     if(nearEnd) window.scrollTo(0,document.body.scrollHeight);
     chBadge(0);
-  }catch(e){ if(/customer/i.test(e.message)){ store.set("phone",""); } }
+  }catch(e){ if(/customer/i.test(e.message)){ if(store.get("tok")) authLost(); else store.set("phone",""); } }
 }
 function chBadge(n){ const q=$("#pmChN"); if(q){ q.textContent=n>99?"99+":n; q.classList.toggle("on",n>0); } const b=$("#chBadge"); b.textContent=n>99?"99+":n; b.classList.toggle("on",n>0); }
 async function chatSend(){
@@ -2618,7 +2653,7 @@ async function chatSend(){
   const c=getCode(), ph=store.get("phone")||"";
   inp.value=""; inp.style.height="auto";
   $("#chBox").insertAdjacentHTML("beforeend",`<div class="bub me">${esc(v)}<small>…</small></div>`); window.scrollTo(0,document.body.scrollHeight);
-  try{ await rpc("chat_send",{p_code:c,p_phone:ph,p_body:v}); }
+  try{ await rpc("chat_send",{p_code:c,p_phone:authv(),p_body:v}); }
   catch(e){ toast(/many/i.test(e.message)?t("chat_many"):t("err",{e:e.message})); inp.value=v; }
   chatLoad(true);
 }
@@ -2808,7 +2843,7 @@ const CM=(()=>{
 })();
 
 CM.init({url:String(CONFIG.supa.url||"").replace(/\/$/,""),key:CONFIG.supa.key,esc:esc,toast:toast,ru:()=>lang==="ru",folder:()=>getCode(),
-  send:m=>rpc("chat_send_media",{p_code:getCode(),p_phone:store.get("phone")||"",p_kind:m.kind,p_path:m.path,p_name:m.name,p_size:m.size,p_dur:m.dur}),
+  send:m=>rpc("chat_send_media",{p_code:getCode(),p_phone:authv(),p_kind:m.kind,p_path:m.path,p_name:m.name,p_size:m.size,p_dur:m.dur}),
   done:()=>chatLoad(true)});
 CM.mount($("#chBar"),$("#chIn"),$("#chSend"));
 
@@ -2831,7 +2866,7 @@ function ntBanner(rows){
 async function ntLoad(){
   if(!ntOk()) return;
   try{
-    const d = await rpc("notif_list",{p_code:getCode(),p_phone:store.get("phone")});
+    const d = await rpc("notif_list",{p_code:getCode(),p_phone:authv()});
     _nt = d.rows; ntBadge(d.unread);
     const seen = +store.get("nseen")||0;
     const fresh = d.rows.filter(r=>!r.read && r.id>seen);
@@ -2845,7 +2880,7 @@ function ntPaint(){
 async function ntOpen(){
   $("#nbn").classList.remove("on"); ntPaint(); $("#nt").classList.add("on");
   if(ntOk() && _nt.some(n=>!n.read)){
-    try{ await rpc("notif_read",{p_code:getCode(),p_phone:store.get("phone")}); ntBadge(0); }catch(e){}
+    try{ await rpc("notif_read",{p_code:getCode(),p_phone:authv()}); ntBadge(0); }catch(e){}
   }
 }
 $("#bell").onclick = ntOpen;
@@ -2909,7 +2944,7 @@ $$("#wsel button").forEach(b=>b.onclick=async()=>{
   const w=b.dataset.w, prev=store.get("wh"); if(w===prev) return;
   store.set("wh",w); renderWsel();
   if(!ntOk()){ toast(t("wh_saved",{w})); return; }
-  try{ await rpc("set_warehouse",{p_code:getCode(),p_phone:store.get("phone"),p_wh:w}); toast(t("wh_saved",{w})); }
+  try{ await rpc("set_warehouse",{p_code:getCode(),p_phone:authv(),p_wh:w}); toast(t("wh_saved",{w})); }
   catch(e){ store.set("wh",prev); renderWsel(); toast(t("err",{e:e.message})); }
 });
 $("#pmCopy").onclick = () => { const c=getCode(); if(c) copy(c); else { toast(t("need_code")); go("home"); openEdit(); } };
@@ -2920,7 +2955,7 @@ $("#pmNt").onclick = ntOpen;
 async function chUnreadPoll(){
   if(!(CONFIG.supa.url && isReg() && getCode() && store.get("phone"))) return;
   try{
-    const n = await rpc("chat_unread",{p_code:getCode(),p_phone:store.get("phone")});
+    const n = await rpc("chat_unread",{p_code:getCode(),p_phone:authv()});
     const onChat = $("#p-chat").classList.contains("on");
     if(onChat){ chBadge(0); _chPrev = 0; return; }
     chBadge(n);
@@ -2958,11 +2993,32 @@ $("#pfSave").onclick=async()=>{
   if(ph.length<11){ toast(t("e_phone")); $("#pfPhone").focus(); return; }
   const btn=$("#pfSave"); btn.disabled=true;
   try{
-    if(CONFIG.supa.url && getCode() && store.get("phone")) await rpc("update_profile",{p_code:getCode(),p_phone:store.get("phone"),p_name:nm,p_new_phone:ph});
+    if(CONFIG.supa.url && getCode() && store.get("phone")) await rpc("update_profile",{p_code:getCode(),p_phone:authv(),p_name:nm,p_new_phone:ph});
     store.set("name",nm); store.set("phone",ph);
     $("#heroForm").style.display="none"; renderHero(); toast(t("saved"));
   }catch(e){ toast(/taken/i.test(e.message)?t("pf_taken"):t("err",{e:e.message})); }
   btn.disabled=false;
+};
+$("#pfPin").onclick=()=>{
+  if(!store.get("tok")){ toast(t("e_expired")); return; }
+  const m=document.createElement("div"); m.id="pinm";
+  m.innerHTML='<div class="upd-c"><h2></h2><input id="pmOld" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6"><input id="pmNew" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6"><input id="pmNew2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6"><div class="pm-e"></div><button id="pmGo"></button><button id="pmX" class="upd-l"></button></div>';
+  m.querySelector("h2").textContent=t("pin_change");
+  const q=s=>m.querySelector(s);
+  q("#pmOld").placeholder=t("pin_old"); q("#pmNew").placeholder=t("pin_new"); q("#pmNew2").placeholder=t("pin2_l");
+  q("#pmGo").textContent=t("save"); q("#pmX").textContent=t("cancel_l");
+  q("#pmX").onclick=()=>m.remove();
+  q("#pmGo").onclick=async()=>{
+    const o=q("#pmOld").value.trim(), n=q("#pmNew").value.trim(), n2=q("#pmNew2").value.trim(), e=q(".pm-e"); e.textContent="";
+    if(!pinOk(o)||!pinOk(n)){ e.textContent=t("e_pin"); return; }
+    if(n!==n2){ e.textContent=t("e_pin2"); return; }
+    q("#pmGo").disabled=true;
+    try{ const d=await rpc("cust_change_pin",{p_code:getCode(),p_auth:authv(),p_old:o,p_new:n});
+      if(d&&d.ok){ m.remove(); toast(t("pin_changed")); } else e.textContent = d&&d.err==="locked" ? t("e_locked",{m:15}) : t("e_old");
+    }catch(x){ e.textContent=/customer/i.test(x.message)?t("e_expired"):t("err",{e:x.message}); }
+    q("#pmGo").disabled=false;
+  };
+  document.body.appendChild(m);
 };
 $("#trackGo").onclick=()=>track($("#trackCode").value);
 $("#trackCode").addEventListener("keydown",e=>{if(e.key==="Enter")track(e.target.value)});
@@ -2988,7 +3044,38 @@ lang = store.get("lang") || ((navigator.language||"").startsWith("ru") ? "ru" : 
 let regWh = "Душанбе";
 const isReg = () => !!store.get("reg");
 const normPhone = v => { const d=(v||"").replace(/\D/g,""); if(d.startsWith("992")&&d.length>=12) return d; if(d.length===9) return "992"+d; if(d.length===10&&d[0]==="0") return "992"+d.slice(1); return d; };
-function onbStep(n){ ["onb1","onb2","onb3"].forEach((id,i)=>{ $("#"+id).hidden = (i!==n-1); }); $$(".onb-dots i").forEach((d,i)=>d.classList.toggle("on",i<n)); $("#onb").scrollTop=0; }
+function onbShow(id){ ["onb1","onb2","onb3","onbL","onbP"].forEach(x=>{ const e=$("#"+x); if(e) e.hidden=(x!==id); }); const dots=$(".onb-dots"); if(dots) dots.style.display=(id==="onbL"||id==="onbP")?"none":""; $("#onb").scrollTop=0; }
+function onbStep(n){ onbShow("onb"+n); $$(".onb-dots i").forEach((d,i)=>d.classList.toggle("on",i<n)); }
+const pinOk = v => /^\d{4,6}$/.test(v||"");
+function authSave(d,ph){ store.set("code",d.code); store.set("name",d.name||store.get("name")||""); store.set("phone",ph||d.phone||store.get("phone")||""); if(d.wh) store.set("wh",d.wh); if(d.lang){ lang=d.lang; store.set("lang",d.lang); } store.set("tok",d.token); store.set("reg","1"); }
+function onbPop(id){ const o=$("#onb"); o.hidden=false; onbShow(id); requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add("show"))); }
+function authLost(){ store.set("tok",""); store.set("reg",""); onbPop("onbL"); $("#lPhone").value=(store.get("phone")||"").replace(/^992/,""); $("#lErr").textContent=t("e_expired"); }
+const legacyNeeded = () => isReg() && getCode() && store.get("phone") && !store.get("tok");
+async function loginSubmit(){
+  const ph=normPhone($("#lPhone").value), pin=$("#lPin").value.trim(), err=$("#lErr"), btn=$("#lGo");
+  err.textContent="";
+  if(ph.length<11){ err.textContent=t("e_phone"); return; }
+  if(!pinOk(pin)){ err.textContent=t("e_pin"); return; }
+  btn.disabled=true; btn.textContent=t("loading");
+  try{
+    const d = await rpc("cust_login",{p_phone:ph,p_pin:pin});
+    if(d && d.ok){ authSave(d,ph); $("#lPin").value=""; render(); renderHero(); renderCargo(); onbClose(); }
+    else err.textContent = d&&d.err==="locked" ? t("e_locked",{m:d.mins||15}) : d&&d.err==="no_pin" ? t("e_nopin") : t("e_login")+(d&&d.left?" ("+t("left",{n:d.left})+")":"");
+  }catch(e){ err.textContent=t("err",{e:e.message}); }
+  btn.disabled=false; btn.textContent=t("login");
+}
+async function pinSetup(){
+  const a=$("#pPin").value.trim(), b=$("#pPin2").value.trim(), err=$("#pErr"), btn=$("#pGo"); err.textContent="";
+  if(!pinOk(a)){ err.textContent=t("e_pin"); return; }
+  if(a!==b){ err.textContent=t("e_pin2"); return; }
+  btn.disabled=true;
+  try{
+    const d = await rpc("cust_set_pin_legacy",{p_code:getCode(),p_phone:store.get("phone"),p_pin:a});
+    if(d && d.ok){ store.set("tok",d.token); $("#pPin").value=$("#pPin2").value=""; onbClose(); }
+    else { err.textContent=t("e_claim"); setTimeout(()=>{ store.set("reg",""); $("#lPhone").value=(store.get("phone")||"").replace(/^992/,""); onbShow("onbL"); },2200); }
+  }catch(e){ err.textContent=t("err",{e:e.message}); }
+  btn.disabled=false;
+}
 function onbOpen(){ const o=$("#onb"); o.hidden=false; onbStep(1); requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add("show"))); }
 function onbClose(){ const o=$("#onb"); o.classList.remove("show"); setTimeout(()=>{o.hidden=true},450); go("home"); }
 async function onbSubmit(){
@@ -2996,28 +3083,35 @@ async function onbSubmit(){
   err.textContent="";
   if(name.length<2){ err.textContent=t("e_name"); $("#rName").focus(); return; }
   if(ph.length<11){ err.textContent=t("e_phone"); $("#rPhone").focus(); return; }
+  const pin=$("#rPin").value.trim();
+  if(!pinOk(pin)){ err.textContent=t("e_pin"); $("#rPin").focus(); return; }
+  if(pin!==$("#rPin2").value.trim()){ err.textContent=t("e_pin2"); $("#rPin2").focus(); return; }
   if(!CONFIG.supa.url){ err.textContent=t("no_cfg"); return; }
   btn.disabled=true; btn.textContent=t("loading");
   try{
-    const d = await rpc("register_customer",{p_name:name,p_phone:ph,p_wh:regWh,p_lang:lang});
-    store.set("code",d.code); store.set("name",name); store.set("phone",ph); store.set("wh",regWh); store.set("reg","1");
+    const d = await rpc("cust_register",{p_name:name,p_phone:ph,p_wh:regWh,p_lang:lang,p_pin:pin});
+    store.set("code",d.code); store.set("name",name); store.set("phone",ph); store.set("wh",regWh); store.set("reg","1"); store.set("tok",d.token);
     renderHero(); renderCargo(); $("#okName").textContent=name; $("#okCode").textContent=d.code; onbStep(3);
   }catch(e){
-    err.textContent = /phone/i.test(e.message) ? t("e_phone") : /name/i.test(e.message) ? t("e_name") : t("err",{e:e.message});
+    err.textContent = /exists/i.test(e.message) ? t("e_exists") : /pin/i.test(e.message) ? t("e_pin") : /phone/i.test(e.message) ? t("e_phone") : /name/i.test(e.message) ? t("e_name") : t("err",{e:e.message});
   }
   btn.disabled=false; btn.textContent=t("reg_btn");
 }
 $$("[data-pick]").forEach(b=>b.addEventListener("click",()=>{ lang=b.dataset.pick; render(); onbStep(2); setTimeout(()=>$("#rName").focus(),350); }));
 $$(".wh2 button").forEach(b=>b.addEventListener("click",()=>{ regWh=b.dataset.wh; $$(".wh2 button").forEach(x=>x.classList.toggle("on",x===b)); }));
 $("#rGo").onclick=onbSubmit;
+$("#toLogin").onclick=()=>{ $("#lPhone").value=$("#rPhone").value; onbShow("onbL"); };
+$("#toReg").onclick=()=>onbStep(2);
+$("#lGo").onclick=loginSubmit; $("#lPin").addEventListener("keydown",e=>{ if(e.key==="Enter") loginSubmit(); });
+$("#pGo").onclick=pinSetup; $("#pPin2").addEventListener("keydown",e=>{ if(e.key==="Enter") pinSetup(); });
 $("#rPhone").addEventListener("keydown",e=>{ if(e.key==="Enter") onbSubmit(); });
 $("#okCopy").onclick=()=>copy($("#okCode").textContent);
 $("#okGo").onclick=onbClose;
 
 fillIcons(); render();
-function afterSplash(){ if(!isReg()) onbOpen(); }
+function afterSplash(){ if(!isReg()) onbOpen(); else if(legacyNeeded()) onbPop("onbP"); }
 /* ===== навсозии худкор: version.json-ро месанҷад ===== */
-const APP_V = 39;
+const APP_V = 40;
 let updShown = false, updSkip = 0;
 async function checkUpdate(){
   if(updShown) return;
@@ -3061,7 +3155,7 @@ let pushOn=false, pushTok="";
 function pushSave(){
   const c=getCode(), ph=store.get("phone")||"";
   if(!pushTok||!c||!ph)return;
-  rpc("save_push_token",{p_code:c,p_phone:ph,p_token:pushTok}).then(()=>store.set("fcm_for",c+"|"+ph)).catch(()=>{});
+  rpc("save_push_token",{p_code:c,p_phone:authv(),p_token:pushTok}).then(()=>store.set("fcm_for",c+"|"+ph)).catch(()=>{});
 }
 async function pushInit(){
   try{
