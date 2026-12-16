@@ -704,17 +704,17 @@ async function custSheet(code){
     <div class="note"><label>Қайди админ (муштарӣ намебинад)</label><textarea id="cnt" placeholder="Масалан: ҳамеша шабона занг занед; бор ба Хуҷанд">${esc(c.note||"")}</textarea><button class="btn ghost sm" id="cns" style="margin-top:8px;width:100%">Захираи қайд</button></div>
     <div class="two"><a class="btn" href="${tel(c.phone)}">Занг задан</a><a class="btn ghost" href="${wa(c.phone)}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="two"><button class="btn red" id="cc">Чат</button><button class="btn ghost" id="ca">Бор илова</button></div>
-    <button class="btn ghost" style="width:100%;margin-top:10px" id="cpn">PIN-и нав барои муштарӣ</button><div id="cpr"></div>
+    <button class="btn ghost" style="width:100%;margin-top:10px" id="cpn">Рамзи нав барои муштарӣ</button><div id="cpr"></div>
     ${act&&d.parcels.some(p=>norm(p.status)==="arrived")?`<button class="btn" style="width:100%;margin-top:10px" id="chd">Супоридани борҳои омода</button>`:""}
     <h2 style="font-size:17px">Борҳо</h2>${d.parcels.length?d.parcels.map(p=>{const s=norm(p.status);return `<div class="row" style="cursor:default"><div class="m"><b>${esc(p.code)}</b><small>${fmt(p.updated_at)}${p.note?" · "+esc(p.note):""}</small></div><span class="pill s-${s}">${esc(stName(s,p.wh))}</span></div>`}).join(""):'<div class="empty">Ҳанӯз бор нест</div>'}`;
     $("#cns").onclick=async()=>{try{await rpc("admin_customer_note",{p_code:c.code,p_note:$("#cnt").value});toast("Қайд захира шуд")}catch(e){toast(net(e))}};
     $("#cpn").onclick=async()=>{
-      if(!confirm("Барои "+c.name+" PIN-и нав месозед? PIN-и кӯҳна ва ҳамаи дастгоҳҳои воридшуда бекор мешаванд."))return;
+      if(!confirm("Барои "+c.name+" рамзи нав месозед? Рамзи кӯҳна ва ҳамаи дастгоҳҳои воридшуда бекор мешаванд."))return;
       try{
-        const u=new Uint32Array(1);crypto.getRandomValues(u);const np=String(100000+(u[0]%900000));
+        const L="abcdefghjkmnpqrstuvwxyz",D="23456789",u=new Uint32Array(6);crypto.getRandomValues(u);let np="";for(let k=0;k<3;k++)np+=L[u[k]%L.length];for(let k=3;k<6;k++)np+=D[u[k]%D.length];
         const r=await rpc("admin_cust_set_pin",{p_code:c.code,p_new:np});
-        if(r&&r.ok===false)throw new Error("Хато: PIN сабт нашуд");
-        $("#cpr").innerHTML='<div class="card" style="margin-top:10px;text-align:center"><small>PIN-и нав (ба муштарӣ гӯед):</small><div style="font-size:34px;font-weight:800;letter-spacing:6px;margin:6px 0">'+np+'</div><small>Муштарӣ бо рақами телефон ва ин PIN медарояд, баъд PIN-и худро иваз мекунад.</small></div>';
+        if(r&&r.ok===false)throw new Error("Хато: рамз сабт нашуд");
+        $("#cpr").innerHTML='<div class="card" style="margin-top:10px;text-align:center"><small>Рамзи нав (ба муштарӣ гӯед):</small><div style="font-size:34px;font-weight:800;letter-spacing:6px;margin:6px 0">'+np+'</div><small>Муштарӣ бо рақами телефон ва ин рамз медарояд, баъд дар «Профил» рамзи худро иваз мекунад.</small></div>';
         $("#cpn").style.display="none";
       }catch(e){toast(net(e))}
     };
