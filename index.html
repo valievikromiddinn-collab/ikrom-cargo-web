@@ -304,7 +304,10 @@ nav .mid span{width:62px;height:62px;border-radius:50%;margin:-34px auto 4px;dis
 .onb-ic{margin-left:auto;margin-right:auto}
 .onb-opt{text-align:left}
 /* marketplaces (variant A) */
-.mk-h{text-align:center}
+.mk-h{display:flex;align-items:center;justify-content:center;gap:12px;margin:26px 4px 12px;font-size:12.5px;font-weight:800;line-height:1.25;letter-spacing:1.3px;text-transform:uppercase;text-align:center;color:#3f4c68}
+.mk-h::before,.mk-h::after{content:"";flex:1;min-width:14px;height:2px;border-radius:2px}
+.mk-h::before{background:linear-gradient(90deg,rgba(196,17,27,0),rgba(196,17,27,.5))}
+.mk-h::after{background:linear-gradient(270deg,rgba(196,17,27,0),rgba(196,17,27,.5))}
 .mk-a{display:flex;justify-content:space-between;gap:4px;padding:14px 10px}
 #p-home{padding-bottom:46px}
 .mk-c{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:var(--text);transition:transform .15s}
@@ -877,7 +880,7 @@ body.is-home .app{padding-top:0}
       <button class="prw" id="pmAbout"><span class="pi" data-i3="boss3"></span><div><b data-t="ab_row"></b></div><span class="ar">›</span></button>
       <div class="prw"><span class="pi" data-i3="globe3"></span><div><b data-t="pr_lang"></b></div><div class="lang"><button data-l="tg">TJ</button><button data-l="ru">RU</button></div></div>
     </div>
-    <div class="muted" style="text-align:center;margin:16px 0 4px;font-size:13px">IKROM CARGO · v56 · 17.12.2026</div>
+    <div class="muted" style="text-align:center;margin:16px 0 4px;font-size:13px">IKROM CARGO · v57 · 17.12.2026</div>
   </section>
 
   <section class="page" id="p-wh">
@@ -3227,7 +3230,7 @@ $("#okGo").onclick=onbClose;
 fillIcons(); render();
 function afterSplash(){ if(!isReg()) onbOpen(); else if(legacyNeeded()) onbPop("onbP"); }
 /* ===== навсозии худкор: version.json-ро месанҷад ===== */
-const APP_V = 56;
+const APP_V = 57;
 let updShown = false, updSkip = 0;
 async function checkUpdate(){
   if(updShown) return;
