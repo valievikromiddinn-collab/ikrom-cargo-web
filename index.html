@@ -840,7 +840,7 @@ button.cmb svg{width:22px;height:22px}
       <button class="prw" id="pmAbout"><span class="pi" data-i3="boss3"></span><div><b data-t="ab_row"></b></div><span class="ar">›</span></button>
       <div class="prw"><span class="pi" data-i3="globe3"></span><div><b data-t="pr_lang"></b></div><div class="lang"><button data-l="tg">TJ</button><button data-l="ru">RU</button></div></div>
     </div>
-    <div class="muted" style="text-align:center;margin:16px 0 4px;font-size:13px">IKROM CARGO · v53 · 17.12.2026</div>
+    <div class="muted" style="text-align:center;margin:16px 0 4px;font-size:13px">IKROM CARGO · v54 · 17.12.2026</div>
   </section>
 
   <section class="page" id="p-wh">
@@ -1068,9 +1068,10 @@ function renderCargo(){
   const c = CONFIG.cargo[city];
   if(!c.addr && !c.receiver){ $("#cargoCard").innerHTML = `<div class="muted">${t("not_added")}</div>`; return; }
   const rows = [["recv",fill(c.receiver)],["phone",c.phone],["region",c.region],["addr",fill(c.addr)]].filter(r=>r[1]);
-  // «Ҳамаро нусха кун»: барои пур кардани автоматии Пиндодуо/Таобао — бе фосила ва «/», вагарна барнома матнро нодуруст ҷудо мекунад
+  // «Ҳамаро нусха кун»: шакли стандартии чинӣ бо номи майдонҳо — Пиндодуо/Таобао онро худкор дуруст ҷудо мекунанд
   const fillAuto = s => String(s||"").replace(/\{code\}/g, getCode() && whTag() ? getCode()+"-"+whTag() : getCode());
-  const all = [["recv",String(c.receiver||"").replace(/\{code\}/g,getCode())],["phone",c.phone],["region",c.region],["addr",fillAuto(c.addr)]].filter(r=>r[1]).map(r=>r[1]).join("\n");
+  const lab = {recv:"收货人：",phone:"手机号码：",region:"所在地区：",addr:"详细地址："};
+  const all = [["recv",fillAuto(c.receiver)],["phone",c.phone],["region",c.region],["addr",fillAuto(c.addr)]].filter(r=>r[1]).map(r=>lab[r[0]]+r[1]).join("\n");
   $("#cargoCard").innerHTML = rows.map(r=>`<div class="kv"><div class="k">${t(r[0])}</div><div class="v">${esc(r[1])}</div>${cpBtn(r[1])}</div>`).join("")
     + `<button class="btn block" data-cp="${(_cp.push(all),_cp.length-1)}">${ic("copy")} ${t("copy_all")}</button>`;
 }
@@ -3185,7 +3186,7 @@ $("#okGo").onclick=onbClose;
 fillIcons(); render();
 function afterSplash(){ if(!isReg()) onbOpen(); else if(legacyNeeded()) onbPop("onbP"); }
 /* ===== навсозии худкор: version.json-ро месанҷад ===== */
-const APP_V = 53;
+const APP_V = 54;
 let updShown = false, updSkip = 0;
 async function checkUpdate(){
   if(updShown) return;
