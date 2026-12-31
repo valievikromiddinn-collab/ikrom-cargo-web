@@ -1,12 +1,12 @@
 {
  "id": "./panel-6f7757b731.html",
- "name": "IKROM CARGO Admin",
+ "name": "RASO CARGO Admin",
  "short_name": "Admin Cargo",
  "start_url": "./panel-6f7757b731.html",
  "scope": "./",
  "display": "standalone",
- "background_color": "#15181d",
- "theme_color": "#15181d",
+ "background_color": "#061a40",
+ "theme_color": "#061a40",
  "icons": [
   {
    "src": "icon-192.png",

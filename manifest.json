@@ -1,12 +1,12 @@
 {
-  "name": "IKROM CARGO",
-  "short_name": "IKROM CARGO",
+  "name": "RASO CARGO",
+  "short_name": "RASO CARGO",
   "lang": "tg",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#15181d",
-  "theme_color": "#15181d",
+  "background_color": "#061a40",
+  "theme_color": "#061a40",
   "icons": [
     {
       "src": "icon-192.png",

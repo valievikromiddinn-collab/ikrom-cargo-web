@@ -6,7 +6,7 @@ messaging.onBackgroundMessage(p=>{
   try{if(self.navigator&&navigator.setAppBadge)navigator.setAppBadge(1)}catch(e){}
   if(p.notification)return; /* FCM худаш нишон медиҳад */
   const d=p.data||{};
-  return self.registration.showNotification(d.title||"IKROM CARGO",{body:d.body||"",icon:"icon-192.png",data:{page:d.page||""}});
+  return self.registration.showNotification(d.title||"RASO CARGO",{body:d.body||"",icon:"icon-192.png",data:{page:d.page||""}});
 });
 self.addEventListener("notificationclick",e=>{
   e.notification.close();

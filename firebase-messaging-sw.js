@@ -1,4 +1,4 @@
-/* IKROM CARGO — Web Push service worker (Firebase Cloud Messaging) */
+/* RASO CARGO — Web Push service worker (Firebase Cloud Messaging) */
 importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js");
 importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js");
 
@@ -29,7 +29,7 @@ self.addEventListener("push", (event) => { event.waitUntil(bumpBadge()); });
 messaging.onBackgroundMessage((payload) => {
   if (payload.notification) return;
   const d = payload.data || {};
-  return self.registration.showNotification(d.title || "IKROM CARGO", {
+  return self.registration.showNotification(d.title || "RASO CARGO", {
     body: d.body || "",
     icon: "icon-192.png",
     data: d
